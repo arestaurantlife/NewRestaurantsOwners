@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { checklistSchema } from "@/lib/checklist";
 import { functionErrorMessage } from "@/lib/functionError";
 import logo from "@/assets/nro-hero-logo.png.asset.json";
+import checklistPdf from "@/assets/NRO-Break-Even-Checklist.pdf.asset.json";
 
 export default function FreeChecklist() {
   const [firstName, setFirstName] = useState("");
@@ -65,7 +66,7 @@ export default function FreeChecklist() {
           <section aria-live="polite" className="border-t border-gold/40 pt-6">
             <h2 className="font-display text-2xl text-primary font-semibold mb-4">You're in. Your checklist is ready.</h2>
             <Button asChild size="lg" className="h-auto min-h-14 w-full whitespace-normal px-4 py-3">
-              <a href="/NRO-Break-Even-Checklist.pdf" target="_blank" rel="noopener noreferrer"><Download />Download the checklist (PDF)</a>
+              <a href={checklistPdf.url} download={checklistPdf.original_filename}><Download />Download the checklist (PDF)</a>
             </Button>
             <p className="mt-4 text-sm leading-relaxed">NewRestaurantsOwners.com membership opens December 15.{marketingConsent ? " We'll email you when doors open." : ""}</p>
           </section>
