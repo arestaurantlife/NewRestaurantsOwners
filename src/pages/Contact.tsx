@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { z } from "zod";
-import { Mail, Phone, Loader2, CheckCircle2 } from "lucide-react";
+import { Mail, Loader2, CheckCircle2 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,6 @@ const Contact = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
-  const phoneDisplay = SITE.phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, "($1) $2-$3");
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -62,7 +61,7 @@ const Contact = () => {
     <>
       <Helmet>
         <title>Contact Us | NewRestaurantsOwners.com</title>
-        <meta name="description" content="Get in touch with the NewRestaurantsOwners.com team by email, phone or our contact form." />
+        <meta name="description" content="Get in touch with the NewRestaurantsOwners.com team by email or our contact form." />
       </Helmet>
       <div className="min-h-screen bg-background">
         <Header />
@@ -81,13 +80,6 @@ const Contact = () => {
                   <div>
                     <p className="font-semibold text-foreground">Email</p>
                     <p className="text-muted-foreground text-sm break-all">{SITE.email}</p>
-                  </div>
-                </a>
-                <a href={`tel:${SITE.phone}`} className="flex items-start gap-3 p-5 rounded-xl border border-border bg-card hover:border-primary transition-colors">
-                  <Phone className="w-5 h-5 text-primary mt-0.5" />
-                  <div>
-                    <p className="font-semibold text-foreground">Phone</p>
-                    <p className="text-muted-foreground text-sm">{phoneDisplay}</p>
                   </div>
                 </a>
               </div>
