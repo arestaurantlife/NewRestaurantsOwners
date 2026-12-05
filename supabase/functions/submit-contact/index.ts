@@ -25,14 +25,17 @@ Deno.serve(async (req) => {
 
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 
-  // Rate limit: max 3 messages per email address per 10 minutes
+  // Rate limit per sender network (proxy-added rightmost hop), not per claimed email, so nobody can block another person's address
+  const ip = req.headers.get('x-forwarded-for')?.split(',').map(s => s.trim()).filter(Boolean).pop() || req.headers.get('x-real-ip') || 'unknown'
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}:${ip}`))
+  const ipHash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')
   const since = new Date(Date.now() - 10 * 60 * 1000).toISOString()
   const { count } = await admin.from('contact_submissions').select('id', { count: 'exact', head: true })
-    .eq('email', email).gte('created_at', since)
+    .eq('ip_hash', ipHash).gte('created_at', since)
   if ((count ?? 0) >= 3) return json({ error: 'Too many messages. Please try again later.' }, 429)
 
   const { data: row, error } = await admin.from('contact_submissions')
-    .insert({ name, email, subject: subject || null, message }).select('id').single()
+    .insert({ name, email, subject: subject || null, message, ip_hash: ipHash }).select('id').single()
   if (error || !row) {
     console.error('insert failed', error)
     return json({ error: 'Could not save message' }, 500)

@@ -54,7 +54,7 @@ serve(async (req) => {
       return json({ error: "Unauthorized" }, 401);
     }
 
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+    const ip = req.headers.get("x-forwarded-for")?.split(",").map((s) => s.trim()).filter(Boolean).pop() ?? "unknown";
     if (rateLimited(ip)) {
       return json({ error: "Too many requests" }, 429);
     }

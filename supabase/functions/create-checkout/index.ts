@@ -123,7 +123,7 @@ serve(async (req) => {
       payment_method_collection: "always",
     } as Stripe.Checkout.SessionCreateParams);
 
-    logStep("Checkout session created", { sessionId: session.id, url: session.url });
+    logStep("Checkout session created", { sessionId: session.id });
 
     const serviceClient = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false } });
     await recordConsent(serviceClient, req, {

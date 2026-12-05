@@ -68,7 +68,7 @@ export function useThumbnail(value?: string | null): string {
     (async () => {
       // Admins can sign directly (covers unpublished items); everyone else goes through the function.
       const path = value.slice(CONTENT_THUMB_PREFIX.length);
-      const direct = await supabase.storage.from(CONTENT_BUCKET).createSignedUrl(path, 3600);
+      const direct = await supabase.storage.from(CONTENT_BUCKET).createSignedUrl(path, 300);
       let url = direct.data?.signedUrl ?? "";
       if (!url) {
         const { data } = await supabase.functions.invoke("get-content-url", {

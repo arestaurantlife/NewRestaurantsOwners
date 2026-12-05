@@ -67,7 +67,7 @@ serve(async (req) => {
       return_url: `${origin}/dashboard`,
     });
 
-    logStep("Portal session created", { sessionId: portalSession.id, url: portalSession.url });
+    logStep("Portal session created", { sessionId: portalSession.id });
 
     return new Response(JSON.stringify({ url: portalSession.url }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

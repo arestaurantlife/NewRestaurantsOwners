@@ -27,7 +27,8 @@ Deno.serve(async req => {
     const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
     if (!url || !key) return json({ error: 'Signup is temporarily unavailable.' }, 503)
     const admin = createClient(url, key)
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown'
+    // Rightmost forwarded hop is added by the platform proxy; leftmost values are caller-controlled.
+    const ip = req.headers.get('x-forwarded-for')?.split(',').map(s => s.trim()).filter(Boolean).pop() || req.headers.get('x-real-ip') || 'unknown'
     const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${key}:${ip}`))
     const ipHash = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('')
     const { count, error: limitError } = await admin.from('waitlist_submissions').select('id', { count: 'exact', head: true }).eq('ip_hash', ipHash).gte('created_at', new Date(Date.now() - 600000).toISOString())

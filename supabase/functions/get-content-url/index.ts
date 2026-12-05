@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
       const urls: Record<string, string> = {};
       await Promise.all((rows ?? []).map(async (r) => {
         const path = String(r.thumbnail).slice(THUMB_PREFIX.length);
-        const { data } = await admin.storage.from(BUCKET).createSignedUrl(path, 3600);
+        const { data } = await admin.storage.from(BUCKET).createSignedUrl(path, 300);
         if (data?.signedUrl) urls[r.thumbnail] = data.signedUrl;
       }));
       return json({ urls });
@@ -96,7 +96,7 @@ Deno.serve(async (req) => {
     let url: string | null = null;
     let type: "embed" | "file" | null = null;
     if (item.storage_path) {
-      const { data } = await admin.storage.from(BUCKET).createSignedUrl(item.storage_path, 3600);
+      const { data } = await admin.storage.from(BUCKET).createSignedUrl(item.storage_path, 300);
       url = data?.signedUrl ?? null;
       type = "file";
     } else if (item.media_url) {

@@ -1,0 +1,1 @@
+ALTER TABLE public.contact_submissions ADD COLUMN ip_hash text;

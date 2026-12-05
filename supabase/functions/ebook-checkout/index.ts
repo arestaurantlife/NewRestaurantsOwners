@@ -78,18 +78,15 @@ Deno.serve(async (req) => {
     if (BUNDLE_SLUGS.includes(book.slug)) return json({ error: "This eBook is sold in the 3-eBook combo" }, 400);
     if (!book.price_cents || book.price_cents < 50) return json({ error: "This eBook is not for sale yet" }, 400);
 
-    let priceId = book.stripe_price_id;
-    if (!priceId) {
-      const product = await stripe.products.create({ name: `eBook: ${book.title}`, description: book.description ?? undefined, metadata: { ebook_id: book.id } });
-      const price = await stripe.prices.create({ product: product.id, unit_amount: book.price_cents, currency: "usd" });
-      priceId = price.id;
-      await admin.from("ebooks").update({ stripe_price_id: priceId }).eq("id", book.id);
-    }
+    // Members never create Stripe catalog objects or write admin-managed columns: without a stored price, charge inline.
+    const lineItem = book.stripe_price_id
+      ? { price: book.stripe_price_id, quantity: 1 }
+      : { price_data: { currency: "usd", unit_amount: book.price_cents, product_data: { name: `eBook: ${book.title}`, metadata: { ebook_id: book.id } } }, quantity: 1 };
     const session = await stripe.checkout.sessions.create({
       customer: customers.data[0]?.id,
       customer_email: customers.data[0] ? undefined : user.email,
       customer_creation: customers.data[0] ? undefined : "always",
-      line_items: [{ price: priceId, quantity: 1 }],
+      line_items: [lineItem],
       mode: "payment",
       ui_mode: "hosted",
       billing_address_collection: "auto",

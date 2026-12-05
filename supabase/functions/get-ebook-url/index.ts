@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
       const { data: rows } = await admin.from("ebooks").select("id, cover_path").eq("published", true).not("cover_path", "is", null);
       const urls: Record<string, string> = {};
       await Promise.all((rows ?? []).map(async (r) => {
-        const { data } = await admin.storage.from("ebooks").createSignedUrl(r.cover_path!, 3600);
+        const { data } = await admin.storage.from("ebooks").createSignedUrl(r.cover_path!, 300);
         if (data?.signedUrl) urls[r.id] = data.signedUrl;
       }));
       return json({ urls });
@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
     if (!allowed) return json({ allowed: false, reason: "purchase", min_tier: book.min_tier });
     if (!book.storage_path) return json({ allowed: true, url: null });
 
-    const { data } = await admin.storage.from("ebooks").createSignedUrl(book.storage_path, 3600, { download: true });
+    const { data } = await admin.storage.from("ebooks").createSignedUrl(book.storage_path, 300, { download: true });
     if (data?.signedUrl) {
       await logAccess(admin, req, { user_id: user.id, email: user.email, content_id: `ebook:${book.id}`, content_title: book.title, content_type: "ebook", action: "download" });
     }
