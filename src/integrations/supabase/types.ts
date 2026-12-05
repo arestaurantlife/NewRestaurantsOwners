@@ -582,6 +582,33 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_list_content_items: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          access: string
+          created_at: string
+          description: string | null
+          duration: string | null
+          id: string
+          kind: string
+          media_url: string | null
+          min_tier: string
+          parent_id: string | null
+          published: boolean
+          slug: string
+          sort_order: number
+          storage_path: string | null
+          thumbnail: string | null
+          title: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "content_items"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

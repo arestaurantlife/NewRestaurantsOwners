@@ -43,6 +43,13 @@
       "when": 1796434506088,
       "tag": "0005_create_lead_magnet_signups",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796459414230,
+      "tag": "0006_hide_content_media_columns",
+      "breakpoints": true
     }
   ]
 }

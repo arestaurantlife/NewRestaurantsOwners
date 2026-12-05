@@ -53,9 +53,7 @@ const AdminContent = () => {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from("content_items").select("*")
-      .order("sort_order", { ascending: true }).order("created_at", { ascending: true });
+    const { data, error } = await supabase.rpc("admin_list_content_items");
     if (error) toast.error("Couldn't load content");
     setItems((data ?? []) as unknown as AdminContentItem[]);
     setLoading(false);
