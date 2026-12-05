@@ -28,6 +28,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string
           created_at?: string
@@ -65,6 +66,7 @@ export type Database = {
           name: string
           subject: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -96,6 +98,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accessed_at?: string
           action: string
@@ -141,6 +144,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access?: string
           created_at?: string
@@ -203,6 +207,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cover_path?: string | null
           created_at?: string
@@ -248,6 +253,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -274,6 +280,37 @@ export type Database = {
         }
         Relationships: []
       }
+      lead_magnet_signups: {
+        Row: {
+          consent_text: string | null
+          created_at: string
+          email: string
+          first_name: string
+          id: string
+          marketing_consent: boolean
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          consent_text?: string | null
+          created_at?: string
+          email: string
+          first_name: string
+          id?: string
+          marketing_consent?: boolean
+          source?: string
+        }
+        Update: {
+          consent_text?: string | null
+          created_at?: string
+          email?: string
+          first_name?: string
+          id?: string
+          marketing_consent?: boolean
+          source?: string
+        }
+        Relationships: []
+      }
       media_assets: {
         Row: {
           bucket: string
@@ -290,6 +327,7 @@ export type Database = {
           updated_at: string
           width: number | null
         }
+        ComputedFields: never
         Insert: {
           bucket?: string
           created_at?: string
@@ -324,7 +362,7 @@ export type Database = {
       }
       page_layouts: {
         Row: {
-          blocks: Json
+          blocks: NonNullable<Json>
           created_at: string
           id: string
           page_slug: string
@@ -332,8 +370,9 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
-          blocks?: Json
+          blocks?: NonNullable<Json>
           created_at?: string
           id?: string
           page_slug: string
@@ -342,7 +381,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
-          blocks?: Json
+          blocks?: NonNullable<Json>
           created_at?: string
           id?: string
           page_slug?: string
@@ -365,6 +404,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -403,6 +443,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -432,15 +473,16 @@ export type Database = {
           created_at: string
           id: string
           status: string
-          tokens: Json
+          tokens: NonNullable<Json>
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           status: string
-          tokens?: Json
+          tokens?: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
         }
@@ -448,7 +490,7 @@ export type Database = {
           created_at?: string
           id?: string
           status?: string
-          tokens?: Json
+          tokens?: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
         }
@@ -464,6 +506,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -490,6 +533,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
@@ -512,6 +556,7 @@ export type Database = {
           marketing_consent: boolean
           name: string
         }
+        ComputedFields: never
         Insert: {
           consent_text: string
           created_at?: string

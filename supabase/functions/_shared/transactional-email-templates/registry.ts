@@ -3,6 +3,7 @@ import { template as contactNotification } from './contact-notification.tsx'
 import { template as trialEnding } from './trial-ending.tsx'
 import { template as paymentFailed } from './payment-failed.tsx'
 import { template as waitlistNotification } from './waitlist-notification.tsx'
+import { template as checklistNotification } from './checklist-notification.tsx'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -18,4 +19,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'trial-ending': trialEnding,
   'payment-failed': paymentFailed,
   'waitlist-notification': waitlistNotification,
+  'checklist-notification': checklistNotification,
 }

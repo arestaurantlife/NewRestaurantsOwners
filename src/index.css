@@ -201,6 +201,16 @@
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
+
+/* Isolated lead page palette; existing pages retain their theme. */
+.checklist-page {
+  --background: 38 51% 93%;
+  --foreground: 0 0% 17%;
+  --primary: 350 65% 35%;
+  --gold: 38 70% 50%;
+  --card: 0 0% 100%;
+  --muted-foreground: 0 0% 35%;
+}
 .privacy-policy h2 {
   font-size: 1.5rem;
   font-weight: 700;

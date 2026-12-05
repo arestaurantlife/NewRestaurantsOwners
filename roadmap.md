@@ -1,3 +1,8 @@
+# Free break-even checklist
+- [x] Add isolated public signup page and private lead storage with duplicate handling.
+- [x] Add owner signup view and notifications; verify submission and privacy rules.
+- [ ] Connect supplied PDF (awaiting owner upload).
+
 # Privacy Policy
 - [x] Create public policy page with exact supplied content, table of contents and mobile tables.
 - [x] Add privacy agreements to registration/email capture and purchase controls; ensure footer access across pages.

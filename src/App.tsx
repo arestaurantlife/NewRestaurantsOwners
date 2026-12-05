@@ -17,6 +17,8 @@ import LearnItem from "./pages/LearnItem";
 import AdminContent from "./pages/AdminContent";
 import AdminRefundCheck from "./pages/AdminRefundCheck";
 import AdminWaitlist from "./pages/AdminWaitlist";
+import FreeChecklist from "./pages/FreeChecklist";
+import AdminChecklist from "./pages/AdminChecklist";
 import Contact from "./pages/Contact";
 import Library from "./pages/Library";
 import DynamicPage from "./pages/DynamicPage";
@@ -55,6 +57,8 @@ const App = () => (
                 <Route path="/admin/content" element={<AdminContent />} />
                 <Route path="/admin/refund-check" element={<AdminRefundCheck />} />
                 <Route path="/admin/waitlist" element={<AdminWaitlist />} />
+                <Route path="/admin/checklist" element={<AdminChecklist />} />
+                <Route path="/free-checklist" element={<FreeChecklist />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/privacy" element={<Privacy />} />
