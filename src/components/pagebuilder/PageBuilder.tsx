@@ -42,6 +42,9 @@ interface Props {
 
 const GROUP_ORDER = ["Layout", "Content", "Media", "Marketing"] as const;
 
+/** Home-page blocks the prime-cost calculator is rendered in front of. */
+const HOME_CALCULATOR_ANCHORS = ["howItWorks", "pricing"];
+
 const PageBuilder = ({ slug = "home", fallback }: Props) => {
   const { isAdmin } = useIsAdmin();
   const [editing, setEditing] = useState(false);
@@ -66,16 +69,37 @@ const PageBuilder = ({ slug = "home", fallback }: Props) => {
 
   const list = blocks ?? defaults();
   const showFeatureCalculator = slug === "features/financial-operations" || slug === "features/food-cost-control";
+
+  // The saved home layout keeps the plans near the bottom, but they should show right
+  // after the prime-cost calculator. Move the pricing block to the calculator's anchor so
+  // the page and the editor agree on one order.
+  const ordered = useMemo(() => {
+    if (slug !== "home") return list;
+    const anchor = HOME_CALCULATOR_ANCHORS.map((type) => list.find((b) => b.type === type)).find(
+      (b) => b !== undefined,
+    );
+    if (!anchor) return list;
+    const pricing = list.filter((b) => b.type === "pricing");
+    if (!pricing.length) return list;
+    const rest = list.filter((b) => b.type !== "pricing");
+    const insertAt = rest.findIndex((b) => b.id === anchor.id);
+    const next = [...rest];
+    next.splice(insertAt === -1 ? rest.length : insertAt, 0, ...pricing);
+    return next;
+  }, [list, slug]);
+
   // On the home page the calculator sits right after the features ("Success Toolkit")
-  // section, i.e. just before "See It In Action". Fall back to before pricing, then to the end.
-  const HOME_CALCULATOR_ANCHORS = ["howItWorks", "pricing"];
+  // section, i.e. just before the plans. Fall back to before pricing, then to the end.
+  const homeCalculatorIndex = HOME_CALCULATOR_ANCHORS.reduce((found, type) => {
+    const at = ordered.findIndex((block) => block.type === type);
+    return at === -1 ? found : Math.min(found, at);
+  }, Number.POSITIVE_INFINITY);
   const calculatorIndex =
     slug === "home"
-      ? HOME_CALCULATOR_ANCHORS.reduce(
-          (found, type) => (found !== -1 ? found : list.findIndex((block) => block.type === type)),
-          -1,
-        )
-      : list.findIndex((block) => block.type === "pdfList");
+      ? Number.isFinite(homeCalculatorIndex)
+        ? homeCalculatorIndex
+        : -1
+      : ordered.findIndex((block) => block.type === "pdfList");
   const activeBlock = useMemo(
     () => list.find((b) => b.id === editingId) ?? null,
     [list, editingId],
@@ -90,7 +114,7 @@ const PageBuilder = ({ slug = "home", fallback }: Props) => {
   );
 
   const move = (index: number, delta: number) => {
-    const next = [...list];
+    const next = [...ordered];
     const target = index + delta;
     if (target < 0 || target >= next.length) return;
     [next[index], next[target]] = [next[target], next[index]];
@@ -100,8 +124,8 @@ const PageBuilder = ({ slug = "home", fallback }: Props) => {
   const persist = async (target: "draft" | "published") => {
     setSaving(true);
     try {
-      await saveLayout(target, list, slug);
-      if (target === "published") await saveLayout("draft", list, slug);
+      await saveLayout(target, ordered, slug);
+      if (target === "published") await saveLayout("draft", ordered, slug);
       setDirty(false);
       toast.success(target === "published" ? "Page published" : "Draft saved");
     } catch (e) {
@@ -166,14 +190,14 @@ const PageBuilder = ({ slug = "home", fallback }: Props) => {
           label={schema.label}
           visible={block.visible}
           isFirst={index === 0}
-          isLast={index === list.length - 1}
+          isLast={index === ordered.length - 1}
           onEdit={() => setEditingId(block.id)}
           onMoveUp={() => move(index, -1)}
           onMoveDown={() => move(index, 1)}
           onToggleVisible={() =>
-            update(list.map((b) => (b.id === block.id ? { ...b, visible: !b.visible } : b)))
+            update(ordered.map((b) => (b.id === block.id ? { ...b, visible: !b.visible } : b)))
           }
-          onRemove={() => update(list.filter((b) => b.id !== block.id))}
+          onRemove={() => update(ordered.filter((b) => b.id !== block.id))}
         >
           {styled}
         </BlockWrapper>
@@ -193,7 +217,7 @@ const PageBuilder = ({ slug = "home", fallback }: Props) => {
   return (
     <EditorContext.Provider value={{ editing, setProp, setListItemProp }}>
       <main className={editing ? "pt-14" : undefined}>
-        {list.map((block, index) => (
+        {ordered.map((block, index) => (
           <div key={block.id}>
             {(slug === "home" || showFeatureCalculator) && index === calculatorIndex && (
               <PrimeCostCalculator pricingHref={slug === "home" ? "#pricing" : "/#pricing"} />
@@ -243,7 +267,7 @@ const PageBuilder = ({ slug = "home", fallback }: Props) => {
                           key={s.type}
                           onClick={() => {
                             const id = newId();
-                            update([...list, { id, type: s.type, visible: true, props: {} }]);
+                            update([...ordered, { id, type: s.type, visible: true, props: {} }]);
                             setEditingId(id);
                             setActiveBlockId(id);
                           }}
@@ -301,10 +325,10 @@ const PageBuilder = ({ slug = "home", fallback }: Props) => {
             block={activeBlock}
             onClose={() => setEditingId(null)}
             onChange={(props) =>
-              update(list.map((b) => (b.id === activeBlock?.id ? { ...b, props } : b)))
+              update(ordered.map((b) => (b.id === activeBlock?.id ? { ...b, props } : b)))
             }
             onDesignChange={(design: BlockDesign) =>
-              update(list.map((b) => (b.id === activeBlock?.id ? { ...b, design } : b)))
+              update(ordered.map((b) => (b.id === activeBlock?.id ? { ...b, design } : b)))
             }
           />
 
