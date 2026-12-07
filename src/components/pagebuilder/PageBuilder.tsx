@@ -43,7 +43,7 @@ interface Props {
 const GROUP_ORDER = ["Layout", "Content", "Media", "Marketing"] as const;
 
 /** Home-page blocks the prime-cost calculator is rendered in front of. */
-const HOME_CALCULATOR_ANCHORS = ["howItWorks", "pricing"];
+const HOME_CALCULATOR_ANCHORS = ["howItWorks", "pricing", "testimonials"];
 
 const PageBuilder = ({ slug = "home", fallback }: Props) => {
   const { isAdmin } = useIsAdmin();
@@ -70,26 +70,28 @@ const PageBuilder = ({ slug = "home", fallback }: Props) => {
   const list = blocks ?? defaults();
   const showFeatureCalculator = slug === "features/financial-operations" || slug === "features/food-cost-control";
 
-  // The saved home layout keeps the plans near the bottom, but they should show right
-  // after the prime-cost calculator. Move the pricing block to the calculator's anchor so
-  // the page and the editor agree on one order.
+  // Show scenarios immediately after the calculator, followed by pricing, while
+  // preserving saved content and keeping the page and editor in the same order.
   const ordered = useMemo(() => {
     if (slug !== "home") return list;
     const anchor = HOME_CALCULATOR_ANCHORS.map((type) => list.find((b) => b.type === type)).find(
       (b) => b !== undefined,
     );
     if (!anchor) return list;
-    const pricing = list.filter((b) => b.type === "pricing");
-    if (!pricing.length) return list;
-    const rest = list.filter((b) => b.type !== "pricing");
+    const following = [
+      ...list.filter((b) => b.type === "testimonials"),
+      ...list.filter((b) => b.type === "pricing"),
+    ];
+    if (!following.length) return list;
+    const rest = list.filter((b) => b.type !== "pricing" && b.type !== "testimonials");
     const insertAt = rest.findIndex((b) => b.id === anchor.id);
     const next = [...rest];
-    next.splice(insertAt === -1 ? rest.length : insertAt, 0, ...pricing);
+    next.splice(insertAt === -1 ? rest.length : insertAt, 0, ...following);
     return next;
   }, [list, slug]);
 
   // On the home page the calculator sits right after the features ("Success Toolkit")
-  // section, i.e. just before the plans. Fall back to before pricing, then to the end.
+  // section, just before scenarios and plans. Fall back to the end.
   const homeCalculatorIndex = HOME_CALCULATOR_ANCHORS.reduce((found, type) => {
     const at = ordered.findIndex((block) => block.type === type);
     return at === -1 ? found : Math.min(found, at);
