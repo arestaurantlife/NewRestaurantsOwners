@@ -1,0 +1,25 @@
+import { test } from "node:test";
+import { strict as assert } from "node:assert";
+import { qualifies, paidBook, visible, featureEligible, deliveryLink, safePath } from "../../supabase/functions/_shared/media-policy";
+const subscription = (status: string, product = "prod_TklF0dW7NLmDbW") => ({ status, items: { data: [{ price: { product } }] } });
+test("active Starter can access Starter lessons", () => assert.equal(qualifies([subscription("active")], "starter", true), true));
+test("Starter cannot access Professional lessons", () => assert.equal(qualifies([subscription("active")], "professional", true), false));
+test("Enterprise includes Professional lessons", () => assert.equal(qualifies([subscription("active", "prod_TklGsn7x8cQTbx")], "professional", true), true));
+test("trial members can access lessons", () => assert.equal(qualifies([subscription("trialing")], "starter", true), true));
+test("trial members cannot access member eBooks", () => assert.equal(qualifies([subscription("trialing")], "starter", false), false));
+test("ended membership denies a subsequent lesson request", () => assert.equal(qualifies([subscription("canceled")], "starter", true), false));
+test("signed-out visitors do not have subscriber access", () => assert.equal(qualifies([], "starter", true), false));
+test("unknown products cannot grant access", () => assert.equal(qualifies([subscription("active", "unrecognized")], "starter", true), false));
+test("withdrawn material is denied to visitors", () => assert.equal(visible(false, false), false));
+test("admins retain unpublished preview access", () => assert.equal(visible(false, true), true));
+test("feature PDFs include trials", () => assert.equal(featureEligible([subscription("trialing")]), true));
+test("feature PDFs exclude ended memberships", () => assert.equal(featureEligible([subscription("canceled")]), false));
+test("a settled individual eBook purchase remains eligible", () => assert.equal(paidBook([{ mode: "payment", payment_status: "paid", metadata: { ebook_id: "book-1" } }], { id: "book-1", slug: "other" }), true));
+test("an unpaid checkout does not grant eBook access", () => assert.equal(paidBook([{ mode: "payment", payment_status: "unpaid", metadata: { ebook_id: "book-1" } }], { id: "book-1", slug: "other" }), false));
+test("the paid core bundle includes its original books", () => assert.equal(paidBook([{ mode: "payment", payment_status: "paid", metadata: { ebook_bundle: "core-3" } }], { id: "book-1", slug: "psychology-of-restaurant-theft" }), true));
+test("the bundle does not grant unrelated books", () => assert.equal(paidBook([{ mode: "payment", payment_status: "paid", metadata: { ebook_bundle: "core-3" } }], { id: "book-1", slug: "other" }), false));
+test("delivery links contain resource identity rather than storage credentials", () => {
+  assert.equal(deliveryLink("content", "slug", "lesson-one"), "/__nro_media?kind=content&slug=lesson-one");
+  assert.equal(new URL(deliveryLink("ebook", "id", "book-1", true), "https://example.com").searchParams.get("download"), "1");
+});
+test("storage traversal is rejected", () => { assert.equal(safePath("../private.pdf"), false); assert.equal(safePath("folder/book.pdf"), true); });

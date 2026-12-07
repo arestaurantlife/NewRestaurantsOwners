@@ -1,6 +1,7 @@
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { logAccess } from "../_shared/audit.ts";
+import { deliveryLink } from "../_shared/media-policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -10,7 +11,7 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 
 const BUCKET = "content-media";
@@ -32,7 +33,7 @@ Deno.serve(async (req) => {
     );
     const body = await req.json().catch(() => ({}));
 
-    // Thumbnail mode: signed URLs for thumbnails of published items (public).
+    // The delivery service rechecks publication on each thumbnail request.
     if (Array.isArray(body?.thumbnails)) {
       const refs = (body.thumbnails as unknown[])
         .filter((v): v is string => typeof v === "string" && v.startsWith(THUMB_PREFIX) && v.length < 500)
@@ -42,9 +43,7 @@ Deno.serve(async (req) => {
         .from("content_items").select("thumbnail").eq("published", true).in("thumbnail", refs);
       const urls: Record<string, string> = {};
       await Promise.all((rows ?? []).map(async (r) => {
-        const path = String(r.thumbnail).slice(THUMB_PREFIX.length);
-        const { data } = await admin.storage.from(BUCKET).createSignedUrl(path, 300);
-        if (data?.signedUrl) urls[r.thumbnail] = data.signedUrl;
+        urls[r.thumbnail] = deliveryLink("thumbnail", "ref", r.thumbnail);
       }));
       return json({ urls });
     }
@@ -96,8 +95,7 @@ Deno.serve(async (req) => {
     let url: string | null = null;
     let type: "embed" | "file" | null = null;
     if (item.storage_path) {
-      const { data } = await admin.storage.from(BUCKET).createSignedUrl(item.storage_path, 300);
-      url = data?.signedUrl ?? null;
+      url = deliveryLink("content", "slug", item.slug);
       type = "file";
     } else if (item.media_url) {
       url = item.media_url;

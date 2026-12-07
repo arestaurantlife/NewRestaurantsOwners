@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { useMediaUrl } from "@/pagebuilder/media";
+import { mediaDeliveryUrl } from "@/lib/mediaDelivery";
 
 export type ContentKind = "video" | "course" | "podcast" | "lesson";
 export type ContentAccess = "free" | "subscriber";
@@ -47,44 +46,11 @@ export const TIER_LABEL: Record<ContentTier, string> = {
   enterprise: "Enterprise",
 };
 
-const contentThumbCache = new Map<string, string>();
-
 /** Resolve a thumbnail: external URL, media-library ref, or uploaded content-media file. */
 export function useThumbnail(value?: string | null): string {
   const isContent = typeof value === "string" && value.startsWith(CONTENT_THUMB_PREFIX);
   const viaMedia = useMediaUrl(isContent ? "" : value ?? "");
-  const [contentUrl, setContentUrl] = useState(
-    isContent ? contentThumbCache.get(value as string) ?? "" : "",
-  );
-
-  useEffect(() => {
-    if (!isContent || !value) return;
-    const cached = contentThumbCache.get(value);
-    if (cached) {
-      setContentUrl(cached);
-      return;
-    }
-    let cancelled = false;
-    (async () => {
-      // Admins can sign directly (covers unpublished items); everyone else goes through the function.
-      const path = value.slice(CONTENT_THUMB_PREFIX.length);
-      const direct = await supabase.storage.from(CONTENT_BUCKET).createSignedUrl(path, 300);
-      let url = direct.data?.signedUrl ?? "";
-      if (!url) {
-        const { data } = await supabase.functions.invoke("get-content-url", {
-          body: { thumbnails: [value] },
-        });
-        url = data?.urls?.[value] ?? "";
-      }
-      if (url) contentThumbCache.set(value, url);
-      if (!cancelled) setContentUrl(url);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [isContent, value]);
-
-  return isContent ? contentUrl : viaMedia;
+  return isContent && value ? mediaDeliveryUrl("thumbnail", "ref", value) : viaMedia;
 }
 
 export function slugify(s: string) {

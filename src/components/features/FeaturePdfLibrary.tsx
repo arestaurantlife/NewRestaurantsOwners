@@ -97,8 +97,7 @@ const FeaturePdfLibrary = ({ featureSlug, quickLinkTags }: Props) => {
     setLoading(false);
   }, [featureSlug]);
 
-  // Links expire after 60s so cancelled members lose access quickly; refresh
-  // them quietly while the page stays open (re-checks the subscription).
+  // Recheck the visible library state; delivery independently checks every request.
   useEffect(() => {
     if (locked) return;
     const id = window.setInterval(async () => {

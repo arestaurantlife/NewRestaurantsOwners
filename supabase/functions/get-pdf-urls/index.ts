@@ -1,5 +1,6 @@
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { deliveryLink } from "../_shared/media-policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -9,7 +10,7 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 
 Deno.serve(async (req) => {
@@ -52,8 +53,7 @@ Deno.serve(async (req) => {
       .order("sort_order", { ascending: true }).order("created_at", { ascending: true });
     const urls: Record<string, string> = {};
     await Promise.all((rows ?? []).map(async (r) => {
-      const { data } = await admin.storage.from("feature-pdfs").createSignedUrl(r.storage_path, 60);
-      if (data?.signedUrl) urls[r.id] = data.signedUrl;
+      urls[r.id] = deliveryLink("pdf", "id", r.id);
     }));
     return json({ allowed: true, urls, rows: rows ?? [] });
   } catch (e) {

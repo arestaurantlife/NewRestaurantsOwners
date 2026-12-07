@@ -14,7 +14,7 @@ import { ContentItem, KIND_LABEL, PUBLIC_COLUMNS, TIER_LABEL, useThumbnail } fro
 
 type Playback =
   | { state: "loading" }
-  | { state: "ready"; url: string | null; type: "embed" | "file" | null }
+  | { state: "ready"; url: string | null; type: "embed" | "file" | null; kind?: string }
   | { state: "locked"; reason: "signin" | "subscribe" }
   | { state: "error" };
 
@@ -30,7 +30,7 @@ const Player = ({ playback, poster }: { playback: Extract<Playback, { state: "re
       </div>
     );
   }
-  const isAudio = /\.(mp3|m4a|wav|ogg|aac)(\?|$)/i.test(playback.url);
+  const isAudio = playback.kind === "podcast" || /\.(mp3|m4a|wav|ogg|aac)(\?|$)/i.test(playback.url);
   return isAudio ? (
     <audio src={playback.url} controls className="w-full" />
   ) : (
@@ -118,7 +118,7 @@ const LearnItem = () => {
         if (cancelled) return;
         if (error || !data) return setPlayback({ state: "error" });
         if (data.allowed === false) return setPlayback({ state: "locked", reason: data.reason === "signin" ? "signin" : "subscribe" });
-        setPlayback({ state: "ready", url: data.url ?? null, type: data.type ?? null });
+        setPlayback({ state: "ready", url: data.url ?? null, type: data.type ?? null, kind: item.kind });
       });
     return () => {
       cancelled = true;

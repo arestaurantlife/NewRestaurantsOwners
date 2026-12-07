@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { mediaDeliveryUrl } from "@/lib/mediaDelivery";
 
 export const MEDIA_BUCKET = "site-media";
 export const MEDIA_PREFIX = "media:";
@@ -29,7 +30,6 @@ const parseRef = (v: string) => {
 };
 
 const cache = new Map<string, string>();
-const inflight = new Map<string, Promise<string>>();
 
 /** Resolves a stored value to a usable src. External URLs pass through. Rejects on failure. */
 export async function resolveMediaUrl(value?: string | null): Promise<string> {
@@ -37,29 +37,12 @@ export async function resolveMediaUrl(value?: string | null): Promise<string> {
   if (!isMediaRef(value)) return value;
   const hit = cache.get(value);
   if (hit) return hit;
-  const pending = inflight.get(value);
-  if (pending) return pending;
-
   const { bucket, path } = parseRef(value);
-  const promise = supabase.storage
-    .from(bucket)
-    .createSignedUrl(path, 60 * 60 * 24 * 7)
-    .then(({ data, error }) => {
-      const url = data?.signedUrl ?? "";
-      if (error || !url) {
-        inflight.delete(value);
-        throw error ?? new Error("Could not create signed URL");
-      }
-      cache.set(value, url);
-      inflight.delete(value);
-      return url;
-    })
-    .catch((err) => {
-      inflight.delete(value);
-      throw err;
-    });
-  inflight.set(value, promise);
-  return promise;
+  if (bucket !== MEDIA_BUCKET || !path) throw new Error("Invalid site media reference");
+  const url = mediaDeliveryUrl("site", "ref", value);
+  // Only a resource identifier is cached, never authorization or an expiring URL.
+  cache.set(value, url);
+  return url;
 }
 
 export type MediaUrlStatus = "empty" | "loading" | "ready" | "error";

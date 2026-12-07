@@ -1,13 +1,14 @@
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { logAccess } from "../_shared/audit.ts";
+import { deliveryLink } from "../_shared/media-policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 const TIER_RANK: Record<string, number> = { starter: 1, professional: 2, enterprise: 3 };
 const PRODUCT_TIERS: Record<string, string> = {
@@ -25,13 +26,12 @@ Deno.serve(async (req) => {
     });
     const body = await req.json().catch(() => ({}));
 
-    // Public cover mode: signed URLs for covers of published eBooks.
+    // Delivery rechecks whether a cover is still published on every request.
     if (body?.covers === true) {
       const { data: rows } = await admin.from("ebooks").select("id, cover_path").eq("published", true).not("cover_path", "is", null);
       const urls: Record<string, string> = {};
       await Promise.all((rows ?? []).map(async (r) => {
-        const { data } = await admin.storage.from("ebooks").createSignedUrl(r.cover_path!, 300);
-        if (data?.signedUrl) urls[r.id] = data.signedUrl;
+        urls[r.id] = deliveryLink("cover", "id", r.id);
       }));
       return json({ urls });
     }
@@ -77,11 +77,11 @@ Deno.serve(async (req) => {
     if (!allowed) return json({ allowed: false, reason: "purchase", min_tier: book.min_tier });
     if (!book.storage_path) return json({ allowed: true, url: null });
 
-    const { data } = await admin.storage.from("ebooks").createSignedUrl(book.storage_path, 300, { download: true });
-    if (data?.signedUrl) {
+    const url = deliveryLink("ebook", "id", book.id, true);
+    if (url) {
       await logAccess(admin, req, { user_id: user.id, email: user.email, content_id: `ebook:${book.id}`, content_title: book.title, content_type: "ebook", action: "download" });
     }
-    return json({ allowed: true, url: data?.signedUrl ?? null });
+    return json({ allowed: true, url });
   } catch (e) {
     console.error("[GET-EBOOK-URL]", e);
     return json({ error: "Could not load eBook" }, 500);
