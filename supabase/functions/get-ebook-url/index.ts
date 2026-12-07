@@ -1,7 +1,7 @@
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { logAccess } from "../_shared/audit.ts";
-import { deliveryLink } from "../_shared/media-policy.ts";
+import { deliveryLink, qualifies, paidBook } from "../_shared/media-policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -10,13 +10,6 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
-const TIER_RANK: Record<string, number> = { starter: 1, professional: 2, enterprise: 3 };
-const PRODUCT_TIERS: Record<string, string> = {
-  prod_TklF0dW7NLmDbW: "starter",
-  prod_TklGmoEjtrJEhN: "professional",
-  prod_TklGsn7x8cQTbx: "enterprise",
-};
-const BUNDLE_SLUGS = ["psychology-of-restaurant-theft", "service-vs-hospitality", "science-of-restaurant-budget"];
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -58,19 +51,10 @@ Deno.serve(async (req) => {
       if (customers.data.length) {
         const cid = customers.data[0].id;
         const subs = await stripe.subscriptions.list({ customer: cid, status: "all", limit: 100 });
-        let best = 0;
-        for (const s of subs.data) {
-          if (s.status !== "active") continue; // eBooks: paid members only, not during free trial
-          best = Math.max(best, TIER_RANK[PRODUCT_TIERS[s.items.data[0]?.price.product as string]] ?? 0);
-        }
-        if (best >= (TIER_RANK[book.min_tier] ?? 1)) allowed = true;
+        allowed = qualifies(subs.data, book.min_tier, false);
         if (!allowed) {
           const sessions = await stripe.checkout.sessions.list({ customer: cid, limit: 100 });
-          const inBundle = BUNDLE_SLUGS.includes(book.slug);
-          allowed = sessions.data.some(
-            (s) => s.mode === "payment" && s.payment_status === "paid" &&
-              (s.metadata?.ebook_id === book.id || (inBundle && s.metadata?.ebook_bundle === "core-3")),
-          );
+          allowed = paidBook(sessions.data, book);
         }
       }
     }

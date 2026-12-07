@@ -1,4 +1,5 @@
 import { functionErrorMessage } from "@/lib/functionError";
+import { downloadMedia } from "@/lib/mediaDelivery";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -77,7 +78,11 @@ const EbookCard = ({ book, cover, isAdmin, onEdit, onUploaded }: { book: Ebook; 
       return toast({ title: `Included with a paid ${TIER_LABEL[book.min_tier]} plan or above`, description: "eBooks unlock after your free trial ends, or buy the combo now." });
     }
     if (!data.url) return toast({ title: "File coming soon", description: "This eBook hasn't been uploaded yet." });
-    openUrl(data.url);
+    try {
+      await downloadMedia(data.url, `${book.title}.pdf`);
+    } catch {
+      toast({ title: "Couldn't download eBook", description: "Please try again or check your membership.", variant: "destructive" });
+    }
   };
 
   const buy = async () => {

@@ -1,6 +1,6 @@
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
-import { deliveryLink } from "../_shared/media-policy.ts";
+import { deliveryLink, featureEligible } from "../_shared/media-policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -40,10 +40,8 @@ Deno.serve(async (req) => {
       const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { apiVersion: "2023-10-16" });
       const customers = await stripe.customers.list({ email: user.email, limit: 1 });
       if (customers.data.length) {
-        for (const status of ["active", "trialing"] as const) {
-          const subs = await stripe.subscriptions.list({ customer: customers.data[0].id, status, limit: 1 });
-          if (subs.data.length) { allowed = true; break; }
-        }
+        const subs = await stripe.subscriptions.list({ customer: customers.data[0].id, status: "all", limit: 100 });
+        allowed = featureEligible(subs.data);
       }
     }
     if (!allowed) return json({ allowed: false, reason: "subscribe" });

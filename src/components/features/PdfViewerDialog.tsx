@@ -9,6 +9,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { downloadMedia } from "@/lib/mediaDelivery";
+import { toast } from "sonner";
 
 interface PdfViewerDialogProps {
   title: string;
@@ -58,11 +60,12 @@ const PdfViewerDialog = ({ title, url, trigger, onAccess }: PdfViewerDialogProps
                   Open in new tab
                 </a>
               </Button>
-              <Button variant="outline" size="sm" asChild>
-                <a href={url} download onClick={() => onAccess?.("download")}>
+              <Button variant="outline" size="sm" onClick={async () => {
+                try { await downloadMedia(url, `${title}.pdf`); onAccess?.("download"); }
+                catch { toast.error("Couldn't download this PDF. Please try again."); }
+              }}>
                   <Download className="w-4 h-4 mr-2" />
                   Download
-                </a>
               </Button>
             </>
           )}

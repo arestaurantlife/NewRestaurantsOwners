@@ -1,5 +1,6 @@
 # Free break-even checklist
-- [ ] Remaining file-access security findings and long-media playback: awaiting approval of the coordinated delivery plan.
+- [x] Verify protected file delivery, real PDFs/eBooks, publication withdrawal, and uninterrupted generated six-minute video/audio with seeking; owner lessons can be checked when supplied.
+- [x] Patch production dependency advisories, confirm a clean dependency scan, and verify navigation, downloads, and connected-app manifest.
 - [x] Add isolated public signup page and private lead storage with duplicate handling.
 - [x] Add owner signup view and notifications; verify submission and privacy rules.
 - [x] Connect supplied PDF and verify the download button delivers the 2-page checklist.

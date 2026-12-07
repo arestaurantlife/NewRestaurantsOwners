@@ -112,7 +112,6 @@ const LearnItem = () => {
     supabase.functions
       .invoke("get-content-url", {
         body: { slug: item.slug },
-        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : undefined,
       })
       .then(({ data, error }) => {
         if (cancelled) return;
@@ -123,7 +122,8 @@ const LearnItem = () => {
     return () => {
       cancelled = true;
     };
-  }, [item, session?.access_token]);
+  // Session token renewal must not unmount or restart a native player.
+  }, [item, session?.user.id]);
 
   if (status === "loading") {
     return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>;

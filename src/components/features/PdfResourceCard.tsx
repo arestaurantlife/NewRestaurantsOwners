@@ -2,6 +2,8 @@ import { FileText, Download, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import PdfViewerDialog from "./PdfViewerDialog";
+import { downloadMedia } from "@/lib/mediaDelivery";
+import { toast } from "sonner";
 
 interface PdfResourceCardProps {
   title: string;
@@ -71,18 +73,12 @@ const PdfResourceCard = ({
               </Button>
             }
           />
-          <Button size="sm" variant="outline" disabled={isPlaceholder} asChild={!isPlaceholder}>
-            {isPlaceholder ? (
-              <span>
-                <Download className="w-4 h-4 mr-2" />
-                Coming soon
-              </span>
-            ) : (
-              <a href={url} target="_blank" rel="noopener noreferrer" download onClick={() => onAccess?.("download")}>
-                <Download className="w-4 h-4 mr-2" />
-                Download
-              </a>
-            )}
+          <Button size="sm" variant="outline" disabled={isPlaceholder} onClick={async () => {
+            try { await downloadMedia(url, `${title}.pdf`); onAccess?.("download"); }
+            catch { toast.error("Couldn't download this PDF. Please try again."); }
+          }}>
+            <Download className="w-4 h-4 mr-2" />
+            {isPlaceholder ? "Coming soon" : "Download"}
           </Button>
           {onDelete && (
             <Button

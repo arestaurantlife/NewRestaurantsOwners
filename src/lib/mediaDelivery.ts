@@ -4,6 +4,24 @@ import { supabase } from "@/integrations/supabase/client";
 export const mediaDeliveryUrl = (kind: string, key: string, value: string) =>
   `/__nro_media?${new URLSearchParams({ kind, [key]: value })}`;
 
+/** Native download links can bypass workers; fetch first so permission is checked. */
+export async function downloadMedia(url: string, filename = "document.pdf") {
+  if (url.startsWith("/__nro_media") && !navigator.serviceWorker?.controller) {
+    throw new Error("Secure file delivery is not available. Please reload the page.");
+  }
+  const response = await fetch(url, { cache: "no-store" });
+  if (!response.ok || response.headers.get("Content-Type")?.includes("text/html")) {
+    throw new Error("This file is no longer available to your account.");
+  }
+  const blob = await response.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = objectUrl;
+  anchor.download = response.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] ?? filename;
+  anchor.click();
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+}
+
 let installation: Promise<void> | undefined;
 export function initializeMediaDelivery(): Promise<void> {
   if (installation) return installation;

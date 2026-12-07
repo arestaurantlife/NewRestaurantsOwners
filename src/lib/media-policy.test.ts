@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { qualifies, paidBook, visible, featureEligible, deliveryLink, safePath } from "../../supabase/functions/_shared/media-policy";
+import { qualifies, paidBook, visible, featureEligible, deliveryLink, safePath, boundedRange } from "../../supabase/functions/_shared/media-policy";
 const subscription = (status: string, product = "prod_TklF0dW7NLmDbW") => ({ status, items: { data: [{ price: { product } }] } });
 test("active Starter can access Starter lessons", () => assert.equal(qualifies([subscription("active")], "starter", true), true));
 test("Starter cannot access Professional lessons", () => assert.equal(qualifies([subscription("active")], "professional", true), false));
@@ -23,3 +23,9 @@ test("delivery links contain resource identity rather than storage credentials",
   assert.equal(new URL(deliveryLink("ebook", "id", "book-1", true), "https://example.com").searchParams.get("download"), "1");
 });
 test("storage traversal is rejected", () => { assert.equal(safePath("../private.pdf"), false); assert.equal(safePath("folder/book.pdf"), true); });
+test("video buffering is bounded to one megabyte per request", () => assert.equal(boundedRange("bytes=0-", "lesson.mp4"), "bytes=0-1048575"));
+test("media seek ranges preserve the requested offset", () => assert.equal(boundedRange("bytes=2000000-", "podcast.mp3"), "bytes=2000000-3048575"));
+test("short ranges and PDF ranges are not expanded or truncated", () => {
+  assert.equal(boundedRange("bytes=0-31", "lesson.mp4"), "bytes=0-31");
+  assert.equal(boundedRange("bytes=0-", "guide.pdf"), "bytes=0-");
+});

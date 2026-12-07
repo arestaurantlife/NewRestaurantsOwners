@@ -1,7 +1,7 @@
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { qualifies, paidBook, visible, featureEligible, safePath } from "../_shared/media-policy.ts";
+import { qualifies, paidBook, visible, featureEligible, safePath, boundedRange } from "../_shared/media-policy.ts";
 
 const headers = { ...corsHeaders, "Access-Control-Allow-Headers": `${corsHeaders["Access-Control-Allow-Headers"]}, range`,
   "Access-Control-Expose-Headers": "Content-Range, Accept-Ranges, Content-Length, Content-Disposition",
@@ -59,11 +59,11 @@ Deno.serve(async req => {
       bucket = "content-media"; path = item.storage_path; title = item.title;
     } else if (kind === "thumbnail") {
       if (!ref.startsWith("content:") || ref.length > 500) return fail(400);
-      let lookup = admin.from("content_items").select("thumbnail").eq("thumbnail", ref).limit(1);
-      if (!isAdmin) lookup = lookup.eq("published", true);
-      const { data, error } = await lookup;
-      if (error) return fail(503);
-      if (!data?.length) return fail(404);
+      if (!isAdmin) {
+        const { data, error } = await admin.from("content_items").select("thumbnail").eq("thumbnail", ref).eq("published", true).limit(1);
+        if (error) return fail(503);
+        if (!data?.length) return fail(404);
+      }
       bucket = "content-media"; path = ref.slice("content:".length);
     } else if (kind === "cover" || kind === "ebook") {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return fail(400);
@@ -100,8 +100,9 @@ Deno.serve(async req => {
     if (!path || !safePath(path)) return fail(404);
     const range = req.headers.get("Range");
     if (range && !/^bytes=(\d+-\d*|-\d+)$/.test(range)) return fail(416);
+    const upstreamRange = boundedRange(range, path);
     const upstream = await fetch(`${base}/storage/v1/object/authenticated/${bucket}/${path.split("/").map(encodeURIComponent).join("/")}`, {
-      method: req.method, headers: { Authorization: `Bearer ${key}`, apikey: key, ...(range ? { Range: range } : {}) }, redirect: "error", signal: req.signal,
+      method: req.method, headers: { Authorization: `Bearer ${key}`, apikey: key, ...(upstreamRange ? { Range: upstreamRange } : {}) }, redirect: "error", signal: req.signal,
     });
     if (!upstream.ok && upstream.status !== 416) { await upstream.body?.cancel(); return fail(upstream.status === 404 ? 404 : 502); }
     const result = new Headers(headers);

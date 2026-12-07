@@ -1,7 +1,7 @@
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { logAccess } from "../_shared/audit.ts";
-import { deliveryLink } from "../_shared/media-policy.ts";
+import { deliveryLink, qualifies } from "../_shared/media-policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -14,14 +14,7 @@ const json = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 
-const BUCKET = "content-media";
 const THUMB_PREFIX = "content:";
-const TIER_RANK: Record<string, number> = { starter: 1, professional: 2, enterprise: 3 };
-const PRODUCT_TIERS: Record<string, string> = {
-  prod_TklF0dW7NLmDbW: "starter",
-  prod_TklGmoEjtrJEhN: "professional",
-  prod_TklGsn7x8cQTbx: "enterprise",
-};
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -78,16 +71,12 @@ Deno.serve(async (req) => {
       if (!user?.email) return json({ allowed: false, reason: "signin" });
       const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { apiVersion: "2023-10-16" });
       const customers = await stripe.customers.list({ email: user.email, limit: 1 });
-      let best = 0;
+      let allowed = false;
       if (customers.data.length) {
         const subs = await stripe.subscriptions.list({ customer: customers.data[0].id, status: "all", limit: 100 });
-        for (const s of subs.data) {
-          if (s.status !== "active" && s.status !== "trialing") continue;
-          const product = s.items.data[0]?.price.product as string;
-          best = Math.max(best, TIER_RANK[PRODUCT_TIERS[product]] ?? 0);
-        }
+        allowed = qualifies(subs.data, item.min_tier, true);
       }
-      if (best < (TIER_RANK[item.min_tier] ?? 1)) {
+      if (!allowed) {
         return json({ allowed: false, reason: "subscribe", min_tier: item.min_tier });
       }
     }

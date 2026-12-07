@@ -22,3 +22,14 @@ export function deliveryLink(kind: string, key: string, value: string, download 
 export function safePath(path: string) {
   return path.length > 0 && path.length < 1500 && !path.split("/").some(p => !p || p === "." || p === "..") && !/[\x00-\x1f\\]/.test(path);
 }
+
+/** Bound streaming requests to small chunks, below Cloud's worker duration limits. */
+export function boundedRange(range: string | null, path: string): string | null {
+  if (!range || !/\.(mp4|webm|mov|mp3|m4a|wav|ogg|aac)$/i.test(path)) return range;
+  const match = /^bytes=(\d+)-(\d*)$/.exec(range);
+  if (!match) return range;
+  const start = Number(match[1]);
+  const requestedEnd = match[2] ? Number(match[2]) : Infinity;
+  if (!Number.isSafeInteger(start)) return range;
+  return `bytes=${start}-${Math.min(requestedEnd, start + 1024 * 1024 - 1)}`;
+}

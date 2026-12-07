@@ -3,6 +3,7 @@
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { logAccess } from "../_shared/audit.ts";
+import { featureEligible } from "../_shared/media-policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -41,8 +42,8 @@ Deno.serve(async (req) => {
       const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { apiVersion: "2023-10-16" });
       const customers = await stripe.customers.list({ email: user.email, limit: 1 });
       if (customers.data.length) {
-        const subs = await stripe.subscriptions.list({ customer: customers.data[0].id, status: "all", limit: 20 });
-        allowed = subs.data.some((s) => s.status === "active" || s.status === "trialing");
+        const subs = await stripe.subscriptions.list({ customer: customers.data[0].id, status: "all", limit: 100 });
+        allowed = featureEligible(subs.data);
       }
     }
     if (!allowed) return json({ error: "Not allowed" }, 403);
