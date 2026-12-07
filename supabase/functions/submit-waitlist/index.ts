@@ -2,6 +2,11 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { z } from 'npm:zod@3.23.8'
 import { sendTemplateEmail } from '../_shared/transactional-email-templates/send-email.ts'
+import { createPublicRequestLimiter } from '../_shared/public-request-limit.ts'
+
+// Count only requests for the same email and network in this function instance.
+// Never query private signups to decide whether a caller is rate limited.
+const waitlistLimited = createPublicRequestLimiter(3, 600_000)
 
 const schema = z.object({
   name: z.string().trim().min(1).max(100),
@@ -31,10 +36,8 @@ Deno.serve(async req => {
     const ip = req.headers.get('x-forwarded-for')?.split(',').map(s => s.trim()).filter(Boolean).pop() || req.headers.get('x-real-ip') || 'unknown'
     const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${key}:${ip}`))
     const ipHash = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('')
-    const { count, error: limitError } = await admin.from('waitlist_submissions').select('id', { count: 'exact', head: true }).eq('ip_hash', ipHash).gte('created_at', new Date(Date.now() - 600000).toISOString())
-    if (limitError) return json({ error: 'Please try again shortly.' }, 503)
-    if ((count ?? 0) >= 3) return json({ error: 'Too many signups. Please try again later.' }, 429)
     const { name, email } = parsed.data
+    if (waitlistLimited(`${ip}:${email}`)) return json({ error: 'Too many signups. Please try again later.' }, 429)
     const { data: row, error } = await admin.from('waitlist_submissions').insert({ name, email, marketing_consent: true, consent_text: consentText, ip_hash: ipHash }).select('id').single()
     // Identical response prevents exposing whether an email is already registered.
     if (error?.code === '23505') return json({ ok: true })

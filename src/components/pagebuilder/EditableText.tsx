@@ -51,7 +51,7 @@ const EditableText = ({
     const el = ref.current;
     if (!el || !editing) return;
     if (document.activeElement === el) return;
-    const next = value ?? "";
+    const next = sanitize(value ?? "");
     if (el.innerHTML !== next) el.innerHTML = next;
   }, [value, editing]);
 

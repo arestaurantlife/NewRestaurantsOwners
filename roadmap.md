@@ -41,3 +41,8 @@
 - [x] Replace signup caption and the two specified FAQ answers verbatim.
 - [x] Remove supplier ratings, unsupported counts and their editor fields; checked all saved supplier blocks, which contain no rating values or counts to clear.
 - [x] Verify the homepage and signup screen without touching hero, pricing, checkout or scenarios.
+
+# Selected security fixes
+- [x] Sanitize saved editor markup before direct browser insertion.
+- [x] Bound admin refund email input before format validation.
+- [x] Remove private signup-record lookups from public rate-limit decisions and verify duplicate behavior.

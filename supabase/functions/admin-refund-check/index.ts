@@ -1,6 +1,7 @@
 // Admin-only: first paid charge date (from Stripe) plus every logged access for a user email.
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { normalizeAdminEmail } from "../_shared/email-validation.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -20,10 +21,8 @@ Deno.serve(async (req) => {
     if (!roleRow) return json({ error: "Admins only" }, 403);
 
     const { email } = await req.json().catch(() => ({}));
-    if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || email.length > 255) {
-      return json({ error: "Enter a valid email" }, 400);
-    }
-    const target = email.trim().toLowerCase();
+    const target = normalizeAdminEmail(email);
+    if (!target) return json({ error: "Enter a valid email" }, 400);
 
     const { data: profile } = await admin.from("profiles").select("user_id, email").ilike("email", target).maybeSingle();
 
