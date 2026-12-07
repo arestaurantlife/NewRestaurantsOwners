@@ -97,6 +97,27 @@ const FeaturePdfLibrary = ({ featureSlug, quickLinkTags }: Props) => {
     setLoading(false);
   }, [featureSlug]);
 
+  // Links expire after 60s so cancelled members lose access quickly; refresh
+  // them quietly while the page stays open (re-checks the subscription).
+  useEffect(() => {
+    if (locked) return;
+    const id = window.setInterval(async () => {
+      if (document.hidden) return;
+      const { data: access, error } = await supabase.functions.invoke("get-pdf-urls", {
+        body: { featureSlug },
+      });
+      if (error) return;
+      if (!access?.allowed) {
+        setLocked(access?.reason === "signin" ? "signin" : "subscribe");
+        setRows([]);
+        setUrls({});
+        return;
+      }
+      setUrls(access.urls ?? {});
+    }, 45_000);
+    return () => window.clearInterval(id);
+  }, [featureSlug, locked]);
+
   useEffect(() => {
     load();
   }, [load]);

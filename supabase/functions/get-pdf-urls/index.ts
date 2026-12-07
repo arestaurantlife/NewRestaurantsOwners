@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
       .order("sort_order", { ascending: true }).order("created_at", { ascending: true });
     const urls: Record<string, string> = {};
     await Promise.all((rows ?? []).map(async (r) => {
-      const { data } = await admin.storage.from("feature-pdfs").createSignedUrl(r.storage_path, 300);
+      const { data } = await admin.storage.from("feature-pdfs").createSignedUrl(r.storage_path, 60);
       if (data?.signedUrl) urls[r.id] = data.signedUrl;
     }));
     return json({ allowed: true, urls, rows: rows ?? [] });
