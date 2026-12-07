@@ -1,4 +1,5 @@
 # Free break-even checklist
+- [ ] Remaining file-access security findings and long-media playback: awaiting approval of the coordinated delivery plan.
 - [x] Add isolated public signup page and private lead storage with duplicate handling.
 - [x] Add owner signup view and notifications; verify submission and privacy rules.
 - [x] Connect supplied PDF and verify the download button delivers the 2-page checklist.
