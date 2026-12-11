@@ -236,3 +236,15 @@
 .nro-emblem-back { transform: rotateY(180deg); }
 @keyframes nro-emblem-spin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
 @media (prefers-reduced-motion: reduce) { .nro-emblem-spinner { animation: none; } }
+
+/* Scroll reveal (see ScrollReveal.tsx): sections below the fold glide up and fade in once. */
+section[data-reveal] {
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+section[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translateY(48px);
+}
+@media print, (prefers-reduced-motion: reduce) {
+  section[data-reveal] { opacity: 1; transform: none; transition: none; }
+}

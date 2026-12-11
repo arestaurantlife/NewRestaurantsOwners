@@ -6,7 +6,7 @@ const ScrollToHash = () => {
 
   useEffect(() => {
     if (!hash) {
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       return;
     }
     const id = decodeURIComponent(hash.slice(1));

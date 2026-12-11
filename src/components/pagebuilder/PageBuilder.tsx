@@ -218,7 +218,7 @@ const PageBuilder = ({ slug = "home", fallback }: Props) => {
 
   return (
     <EditorContext.Provider value={{ editing, setProp, setListItemProp }}>
-      <main className={editing ? "pt-14" : undefined}>
+      <main className={editing ? "pt-14" : undefined} data-no-reveal={editing ? "" : undefined}>
         {ordered.map((block, index) => (
           <div key={block.id}>
             {(slug === "home" || showFeatureCalculator) && index === calculatorIndex && (
