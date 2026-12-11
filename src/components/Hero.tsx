@@ -6,6 +6,7 @@ import { merge } from "@/pagebuilder/types";
 import EditableText from "@/components/pagebuilder/EditableText";
 import { useGo } from "@/lib/navigate";
 import LaunchWaitlist from "@/components/LaunchWaitlist";
+import SocialLinks, { activeSocialLinks } from "@/components/SocialLinks";
 
 export const heroDefaults = {
   badge: "A must have by New Restaurants Owners",
@@ -24,7 +25,7 @@ export const heroDefaults = {
 const Hero = ({ content }: { content?: Record<string, unknown> }) => {
   const c = merge(heroDefaults, content);
   const go = useGo();
-  return <section className="relative min-h-screen flex items-center pt-20">
+  return <section className="relative min-h-screen flex items-center pt-20 pb-20 xl:pb-0">
       {/* Background Video */}
       <div className="absolute inset-0 z-0">
         <video src={heroVideo} autoPlay loop muted playsInline className="w-full h-full object-cover" />
@@ -56,6 +57,13 @@ const Hero = ({ content }: { content?: Record<string, unknown> }) => {
           />
         </div>
       </div>
+
+      {/* Social links — bottom right */}
+      {activeSocialLinks().length > 0 ? (
+        <div data-testid="hero-social" className="absolute bottom-4 right-3 z-20 flex items-center gap-2 sm:bottom-6 sm:right-4 md:right-8 lg:right-12">
+          <SocialLinks linkClassName="flex h-10 w-10 items-center justify-center rounded-full border border-gold/40 bg-charcoal/50 text-primary-foreground/80 backdrop-blur-sm transition-colors hover:border-gold hover:text-gold" />
+        </div>
+      ) : null}
 
       {/* Content */}
       <div className="container mx-auto px-4 relative z-10">
