@@ -240,7 +240,7 @@
 /* Scroll reveal (see ScrollReveal.tsx): sections below the fold glide up and fade in once. */
 :root {
   /* One place to tune the reveal for the whole site. */
-  --reveal-duration: 1.5s;
+  --reveal-duration: 2s;
   --reveal-distance: 72px;
   --reveal-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 }
