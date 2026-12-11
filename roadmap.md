@@ -46,3 +46,8 @@
 - [x] Sanitize saved editor markup before direct browser insertion.
 - [x] Bound admin refund email input before format validation.
 - [x] Remove private signup-record lookups from public rate-limit decisions and verify duplicate behavior.
+
+# Social media links
+- [x] Icon spots at the bottom of every page and on the Contact page (hidden until a link is saved).
+- [x] Icon row on the free checklist page after download (hidden until a link is saved).
+- [ ] Save the TikTok, Instagram and YouTube profile links — waiting on the owner's three links.

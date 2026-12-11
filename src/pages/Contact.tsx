@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { SITE } from "@/lib/siteConfig";
 import { useToast } from "@/hooks/use-toast";
 import PrivacyNotice from "@/components/PrivacyNotice";
+import SocialLinks, { activeSocialLinks } from "@/components/SocialLinks";
 
 const schema = z.object({
   name: z.string().trim().min(1, "Please enter your name").max(100),
@@ -82,6 +83,14 @@ const Contact = () => {
                     <p className="text-muted-foreground text-sm break-all">{SITE.email}</p>
                   </div>
                 </a>
+                {activeSocialLinks().length > 0 && (
+                  <div className="p-5 rounded-xl border border-border bg-card">
+                    <p className="font-semibold text-foreground mb-3">Follow us</p>
+                    <div className="flex items-center gap-3">
+                      <SocialLinks linkClassName="flex h-10 w-10 items-center justify-center rounded-full border border-border text-primary hover:border-primary hover:bg-primary hover:text-primary-foreground transition-colors" iconClassName="w-4 h-4" />
+                    </div>
+                  </div>
+                )}
               </div>
               <div className="p-6 md:p-8 rounded-xl border border-border bg-card">
                 {sent ? (

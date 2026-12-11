@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import PrivacyNotice from "@/components/PrivacyNotice";
+import SocialLinks, { activeSocialLinks } from "@/components/SocialLinks";
 import { supabase } from "@/integrations/supabase/client";
 import { checklistSchema } from "@/lib/checklist";
 import { functionErrorMessage } from "@/lib/functionError";
@@ -69,6 +70,12 @@ export default function FreeChecklist() {
               <a href={checklistPdf.url} download={checklistPdf.original_filename}><Download />Download the checklist (PDF)</a>
             </Button>
             <p className="mt-4 text-sm leading-relaxed">NewRestaurantsOwners.com membership opens December 15.{marketingConsent ? " We'll email you when doors open." : ""}</p>
+            {activeSocialLinks().length > 0 && (
+              <div className="mt-6 flex items-center gap-3">
+                <p className="text-sm font-semibold">Follow us</p>
+                <SocialLinks linkClassName="flex h-11 w-11 items-center justify-center rounded-full border border-gold/50 text-primary hover:bg-primary hover:text-primary-foreground transition-colors" iconClassName="w-4 h-4" />
+              </div>
+            )}
           </section>
         ) : (
           <form onSubmit={submit} className="space-y-4" noValidate>
