@@ -42,16 +42,19 @@ export function initializeMediaDelivery(): Promise<void> {
         port.postMessage({ error: true });
       }
     });
-    await navigator.serviceWorker.register("/nro-media-worker.js", { scope: "/", updateViaCache: "none" });
+    const registration = await navigator.serviceWorker.register("/nro-media-worker.js", { scope: "/", updateViaCache: "none" });
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {
       await new Promise<void>((resolve, reject) => {
-        const timeout = window.setTimeout(() => reject(new Error("Secure media initialization timed out")), 10000);
+        // Startup must never be held for long: private media fails closed, the rest of the site still renders.
+        const timeout = window.setTimeout(() => reject(new Error("Secure media initialization timed out")), 3000);
         navigator.serviceWorker.addEventListener("controllerchange", () => {
           window.clearTimeout(timeout);
           resolve();
         }, { once: true });
-        if (navigator.serviceWorker.controller) { window.clearTimeout(timeout); resolve(); }
+        if (navigator.serviceWorker.controller) { window.clearTimeout(timeout); resolve(); return; }
+        // A forced reload leaves an already-active worker that never re-activates; ask it to take this page.
+        registration.active?.postMessage({ type: "nro-media-claim" });
       });
     }
   })();

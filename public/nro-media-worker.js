@@ -1,6 +1,10 @@
 /* No credentials or media bodies are stored in worker state or caches. */
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
+/* A force-reloaded page is uncontrolled while this worker stays active; it asks to be claimed. */
+self.addEventListener("message", event => {
+  if (event.data?.type === "nro-media-claim") event.waitUntil(self.clients.claim());
+});
 const failure = status => new Response("This file is not available. Return to the site and try again.", {
   status, headers: { "Content-Type": "text/plain", "Cache-Control": "no-store" },
 });
