@@ -238,12 +238,18 @@
 @media (prefers-reduced-motion: reduce) { .nro-emblem-spinner { animation: none; } }
 
 /* Scroll reveal (see ScrollReveal.tsx): sections below the fold glide up and fade in once. */
-section[data-reveal] {
-  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+:root {
+  /* One place to tune the reveal for the whole site. */
+  --reveal-duration: 1.5s;
+  --reveal-distance: 28px;
+  --reveal-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+section[data-reveal="shown"] {
+  transition: opacity var(--reveal-duration) var(--reveal-ease), transform var(--reveal-duration) var(--reveal-ease);
 }
 section[data-reveal="hidden"] {
   opacity: 0;
-  transform: translateY(48px);
+  transform: translateY(var(--reveal-distance));
 }
 @media print, (prefers-reduced-motion: reduce) {
   section[data-reveal] { opacity: 1; transform: none; transition: none; }
