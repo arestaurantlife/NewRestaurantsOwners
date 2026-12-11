@@ -1,9 +1,13 @@
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePages } from "@/pagebuilder/usePages";
+
+/** In-app paths go through the router (no full reload, so the page fade plays); same-page anchors stay native. */
+const NavItem = ({ href, ...rest }: { href: string; className?: string; onClick?: () => void; children: React.ReactNode }) =>
+  href.startsWith("/") ? <Link to={href} {...rest} /> : <a href={href} {...rest} />;
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -36,22 +40,22 @@ const Header = () => {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
-          <a href="/" className="flex items-center">
+          <Link to="/" className="flex items-center">
             <span className="font-display text-xl md:text-2xl font-bold text-foreground">
               NewRestaurantsOwners.com
             </span>
-          </a>
+          </Link>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-8">
             {navLinks.map((link) => (
-              <a
+              <NavItem
                 key={link.label}
                 href={link.href}
                 className="text-muted-foreground hover:text-foreground transition-colors font-medium"
               >
                 {link.label}
-              </a>
+              </NavItem>
             ))}
           </nav>
 
@@ -95,14 +99,14 @@ const Header = () => {
           <div className="md:hidden py-4 border-t border-border animate-fade-in">
             <nav className="flex flex-col gap-4">
               {navLinks.map((link) => (
-                <a
+                <NavItem
                   key={link.label}
                   href={link.href}
                   className="text-muted-foreground hover:text-foreground transition-colors font-medium py-2"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   {link.label}
-                </a>
+                </NavItem>
               ))}
               <div className="flex flex-col gap-2 pt-4 border-t border-border">
                 {loading ? (

@@ -29,6 +29,7 @@ import About from "./pages/About";
 import Terms from "./pages/Terms";
 import Refunds from "./pages/Refunds";
 import Footer from "./components/Footer";
+import PageFade from "./components/PageFade";
 
 const queryClient = new QueryClient();
 
@@ -48,6 +49,7 @@ const App = () => (
           <ScrollToHash />
           <AuthProvider>
             <ThemeProvider>
+              <PageFade>
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/auth" element={<Auth />} />
@@ -72,6 +74,7 @@ const App = () => (
                 <Route path="*" element={<DynamicPage />} />
               </Routes>
               <SupplementalFooter />
+              </PageFade>
             </ThemeProvider>
           </AuthProvider>
         </BrowserRouter>
