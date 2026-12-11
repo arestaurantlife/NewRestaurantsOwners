@@ -50,4 +50,4 @@
 # Social media links
 - [x] Icon spots at the bottom of every page and on the Contact page (hidden until a link is saved).
 - [x] Icon row on the free checklist page after download (hidden until a link is saved).
-- [ ] Save the TikTok, Instagram and YouTube profile links — waiting on the owner's three links.
+- [x] Save the TikTok, Instagram and YouTube profile links (@newrestaurantsowners on each).
