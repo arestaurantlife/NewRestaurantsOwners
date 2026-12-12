@@ -46,6 +46,7 @@
 - [x] Sanitize saved editor markup before direct browser insertion.
 - [x] Bound admin refund email input before format validation.
 - [x] Remove private signup-record lookups from public rate-limit decisions and verify duplicate behavior.
+- [x] Remove the checklist's privileged duplicate lookup; test insert-only behavior and verify new and repeat submissions after deployment.
 
 # Social media links
 - [x] Icon spots at the bottom of every page and on the Contact page (hidden until a link is saved).

@@ -4,7 +4,7 @@ import { z } from 'npm:zod@3.23.8'
 import { sendTemplateEmail } from '../_shared/transactional-email-templates/send-email.ts'
 import { createPublicRequestLimiter } from '../_shared/public-request-limit.ts'
 
-// Apply the same request-only limit before looking up an email, so duplicate
+// Apply the same request-only limit before saving an email, so duplicate
 // and new addresses have identical behavior and private signup counts stay hidden.
 const checklistLimited = createPublicRequestLimiter(30, 60_000)
 
@@ -33,10 +33,8 @@ Deno.serve(async req => {
     const { firstName, email, marketingConsent } = parsed.data
     const ip = req.headers.get('x-forwarded-for')?.split(',').map(s => s.trim()).filter(Boolean).pop() || req.headers.get('x-real-ip') || 'unknown'
     if (checklistLimited(`${ip}:${email}`)) return json({ error: 'Please try again in a minute.' }, 429)
-    const { data: existing, error: lookupError } = await admin.from('lead_magnet_signups').select('id').eq('email', email).maybeSingle()
-    if (lookupError) return json({ error: 'Please try again shortly.' }, 503)
-    // Return the same success state for duplicates without exposing any stored details.
-    if (existing) return json({ ok: true })
+    // Attempt only an insert: the unique email constraint handles duplicates.
+    // Returning the newly inserted id never reads a prior visitor's signup.
     const { data: row, error } = await admin.from('lead_magnet_signups').insert({ first_name: firstName, email, marketing_consent: marketingConsent, source: 'break-even-checklist' }).select('id').single()
     if (error?.code === '23505') return json({ ok: true })
     if (error || !row) return json({ error: 'Could not save your request. Please try again.' }, 500)
