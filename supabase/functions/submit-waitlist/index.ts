@@ -3,6 +3,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { z } from 'npm:zod@3.23.8'
 import { sendTemplateEmail } from '../_shared/transactional-email-templates/send-email.ts'
 import { createPublicRequestLimiter } from '../_shared/public-request-limit.ts'
+import { issueExclusiveCode } from '../_shared/exclusive-code.ts'
 
 // Count only requests for the same email and network in this function instance.
 // Never query private signups to decide whether a caller is rate limited.
@@ -39,13 +40,40 @@ Deno.serve(async req => {
     const { name, email } = parsed.data
     if (waitlistLimited(`${ip}:${email}`)) return json({ error: 'Too many signups. Please try again later.' }, 429)
     const { data: row, error } = await admin.from('waitlist_submissions').insert({ name, email, marketing_consent: true, consent_text: consentText, ip_hash: ipHash }).select('id').single()
-    // Identical response prevents exposing whether an email is already registered.
-    if (error?.code === '23505') return json({ ok: true })
-    if (error || !row) return json({ error: 'Could not save your signup. Please try again.' }, 500)
+    if (error && error.code !== '23505') return json({ error: 'Could not save your signup. Please try again.' }, 500)
+    // New and repeat signups take the same path and get the same responses, so a
+    // caller cannot learn whether an email is already registered. A repeat signup
+    // re-sends the existing code to the registered address only.
+    const { data: signup } = await admin.from('waitlist_submissions').select('id,name,promo_code').eq('email', email).maybeSingle()
+    if (!signup) return json({ error: 'Could not save your signup. Please try again.' }, 500)
+    const codeUnavailable = () => json({ error: 'We could not send your code just now. Please submit the form again in a moment.' }, 503)
+    let code: string | null = signup.promo_code
+    if (!code) {
+      const stripeKey = Deno.env.get('STRIPE_SECRET_KEY')
+      if (!stripeKey) return codeUnavailable()
+      try {
+        const issued = await issueExclusiveCode(stripeKey, { id: signup.id, email, name: signup.name })
+        code = issued.code
+        await admin.from('waitlist_submissions').update({ promo_code: code, stripe_promotion_code_id: issued.promotionCodeId }).eq('id', signup.id)
+      } catch (e) {
+        console.error('Exclusive Code could not be issued:', e instanceof Error ? e.message : 'unknown error')
+        return codeUnavailable()
+      }
+    }
     try {
-      await sendTemplateEmail('waitlist-notification', 'support@newrestaurantsowners.com', { templateData: { name, email }, idempotencyKey: `waitlist-notify-${row.id}` })
+      // At most one code email per address per day, however often the form is submitted.
+      await sendTemplateEmail('exclusive-code', email, { templateData: { name: signup.name, code }, idempotencyKey: `exclusive-code-${signup.id}-${new Date().toISOString().slice(0, 10)}` })
+      await admin.from('waitlist_submissions').update({ promo_code_sent_at: new Date().toISOString() }).eq('id', signup.id)
     } catch {
-      console.error('Waiting-list owner notification failed; signup remains saved.')
+      console.error('Exclusive Code email failed.')
+      return codeUnavailable()
+    }
+    if (row) {
+      try {
+        await sendTemplateEmail('waitlist-notification', 'support@newrestaurantsowners.com', { templateData: { name, email }, idempotencyKey: `waitlist-notify-${row.id}` })
+      } catch {
+        console.error('Exclusive Code owner notification failed; signup remains saved.')
+      }
     }
     return json({ ok: true })
   } catch {

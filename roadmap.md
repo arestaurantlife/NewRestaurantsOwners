@@ -52,3 +52,9 @@
 - [x] Icon spots at the bottom of every page and on the Contact page (hidden until a link is saved).
 - [x] Icon row on the free checklist page after download (hidden until a link is saved).
 - [x] Save the TikTok, Instagram and YouTube profile links (@newrestaurantsowners on each).
+
+# Exclusive Code (30% off NRO)
+- [x] Stripe discount "30% off NRO": 30% off the first month, Starter and Professional only.
+- [x] Each signup gets a personal single-use code by email, locked to their email and to new subscribers.
+- [ ] When payments switch from test to live, create the same discount in live mode (same ID) with the live Starter and Professional products.
+- [ ] Owner decides whether the 4 people who signed up before codes existed should be emailed a code.

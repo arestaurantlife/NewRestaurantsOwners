@@ -57,6 +57,13 @@
       "when": 1796459511806,
       "tag": "0007_contact_ip_hash",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797284939281,
+      "tag": "0008_exclusive_code_on_signups",
+      "breakpoints": true
     }
   ]
 }

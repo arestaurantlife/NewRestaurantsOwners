@@ -558,6 +558,9 @@ export type Database = {
           ip_hash: string
           marketing_consent: boolean
           name: string
+          promo_code: string | null
+          promo_code_sent_at: string | null
+          stripe_promotion_code_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -568,6 +571,9 @@ export type Database = {
           ip_hash: string
           marketing_consent: boolean
           name: string
+          promo_code?: string | null
+          promo_code_sent_at?: string | null
+          stripe_promotion_code_id?: string | null
         }
         Update: {
           consent_text?: string
@@ -577,6 +583,9 @@ export type Database = {
           ip_hash?: string
           marketing_consent?: boolean
           name?: string
+          promo_code?: string | null
+          promo_code_sent_at?: string | null
+          stripe_promotion_code_id?: string | null
         }
         Relationships: []
       }

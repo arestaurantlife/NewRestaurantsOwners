@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 
-interface Row { id: string; name: string; email: string; marketing_consent: boolean; created_at: string }
+interface Row { id: string; name: string; email: string; marketing_consent: boolean; created_at: string; promo_code: string | null }
 
 const csvCell = (v: string) => {
   const s = /^[=+\-@]/.test(v) ? `'${v}` : v;
@@ -26,7 +26,7 @@ const AdminWaitlist = () => {
 
   useEffect(() => {
     if (!isAdmin) return;
-    supabase.from("waitlist_submissions").select("id,name,email,marketing_consent,created_at")
+    supabase.from("waitlist_submissions").select("id,name,email,marketing_consent,created_at,promo_code")
       .order("created_at", { ascending: false })
       .then(({ data, error }) => { if (error) setError("Could not load the signups."); else setRows(data ?? []); setBusy(false); });
   }, [isAdmin]);
@@ -37,8 +37,8 @@ const AdminWaitlist = () => {
   }, [rows, q]);
 
   const exportCsv = () => {
-    const lines = [["Name", "Email", "Marketing consent", "Signed up"].join(",")]
-      .concat(filtered.map((r) => [csvCell(r.name), csvCell(r.email), r.marketing_consent ? "Yes" : "No", csvCell(new Date(r.created_at).toISOString())].join(",")));
+    const lines = [["Name", "Email", "Exclusive Code", "Marketing consent", "Signed up"].join(",")]
+      .concat(filtered.map((r) => [csvCell(r.name), csvCell(r.email), csvCell(r.promo_code || ""), r.marketing_consent ? "Yes" : "No", csvCell(new Date(r.created_at).toISOString())].join(",")));
     const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -73,12 +73,13 @@ const AdminWaitlist = () => {
                 filtered.length === 0 ? <p className="text-sm text-muted-foreground">No signups found.</p> : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
-                    <thead><tr className="text-left text-muted-foreground border-b"><th className="py-2 pr-4">Name</th><th className="py-2 pr-4">Email</th><th className="py-2 pr-4">Consent</th><th className="py-2">Signed up</th></tr></thead>
+                    <thead><tr className="text-left text-muted-foreground border-b"><th className="py-2 pr-4">Name</th><th className="py-2 pr-4">Email</th><th className="py-2 pr-4">Exclusive Code</th><th className="py-2 pr-4">Consent</th><th className="py-2">Signed up</th></tr></thead>
                     <tbody>
                       {filtered.map((r) => (
                         <tr key={r.id} className="border-b last:border-0">
                           <td className="py-2 pr-4">{r.name}</td>
                           <td className="py-2 pr-4"><a href={`mailto:${r.email}`} className="text-primary underline">{r.email}</a></td>
+                          <td className="py-2 pr-4 font-mono whitespace-nowrap">{r.promo_code || "—"}</td>
                           <td className="py-2 pr-4">{r.marketing_consent ? "Yes" : "No"}</td>
                           <td className="py-2 whitespace-nowrap">{new Date(r.created_at).toLocaleString()}</td>
                         </tr>

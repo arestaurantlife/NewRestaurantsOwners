@@ -34,7 +34,7 @@ export default function LaunchWaitlist() {
       const { data, error: failure } = await supabase.functions.invoke("submit-waitlist", { body: parsed.data });
       if (failure || !data?.ok) throw new Error("Signup failed");
       setSent(true); setName(""); setEmail("");
-    } catch { setError("We couldn’t save your signup. Please try again shortly."); }
+    } catch { setError("We couldn’t send your code. Please try again shortly."); }
     finally { setSending(false); }
   };
 
@@ -43,7 +43,7 @@ export default function LaunchWaitlist() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Get your Exclusive Code for 30% off your first month of Professional"
+        aria-label="Get your Exclusive Code for 30% off your first month of Starter or Professional"
         className="group relative isolate w-full overflow-hidden rounded-2xl border border-gold/40 bg-charcoal/45 p-5 text-left shadow-2xl backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:border-gold/80 hover:shadow-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-charcoal sm:p-6"
       >
         <span aria-hidden="true" className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent opacity-90" />
@@ -79,7 +79,7 @@ export default function LaunchWaitlist() {
         {sent ? <div className="py-8 text-center space-y-4" role="status">
           <CheckCircle2 className="w-12 h-12 text-primary mx-auto" />
           <DialogTitle className="font-display text-3xl">You’re registered.</DialogTitle>
-          <DialogDescription>Your email is registered for your Exclusive Code and the 30% first-month Professional offer. Thank you for joining New Restaurants Owners.</DialogDescription>
+          <DialogDescription>Your Exclusive Code is on its way to your email. Enter it at checkout for 30% off your first month of the Starter or Professional plan. Thank you for joining New Restaurants Owners.</DialogDescription>
           <Button variant="outline" onClick={() => setOpen(false)}>Back to NRO</Button>
         </div> : <>
           <div className="flex items-center gap-2 text-primary text-xs uppercase font-semibold"><Mail className="w-4 h-4" /> NRO · Exclusive Code</div>
