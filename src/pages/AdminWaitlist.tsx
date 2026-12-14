@@ -28,7 +28,7 @@ const AdminWaitlist = () => {
     if (!isAdmin) return;
     supabase.from("waitlist_submissions").select("id,name,email,marketing_consent,created_at")
       .order("created_at", { ascending: false })
-      .then(({ data, error }) => { if (error) setError("Could not load the waiting list."); else setRows(data ?? []); setBusy(false); });
+      .then(({ data, error }) => { if (error) setError("Could not load the signups."); else setRows(data ?? []); setBusy(false); });
   }, [isAdmin]);
 
   const filtered = useMemo(() => {
@@ -42,17 +42,17 @@ const AdminWaitlist = () => {
     const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `nro-waiting-list-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `nro-exclusive-code-signups-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
   };
 
   return (
     <div className="min-h-screen bg-background">
-      <Helmet><title>Waiting list | NewRestaurantsOwners.com</title><meta name="robots" content="noindex" /></Helmet>
+      <Helmet><title>Exclusive Code signups | NewRestaurantsOwners.com</title><meta name="robots" content="noindex" /></Helmet>
       <Header />
       <main className="container mx-auto px-4 pt-28 pb-20 max-w-5xl">
-        <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-2">Waiting list</h1>
+        <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-2">Exclusive Code signups</h1>
         <p className="text-muted-foreground mb-8">Everyone who signed up for the launch offer.</p>
         {loading ? <Loader2 className="w-6 h-6 animate-spin" /> : !isAdmin ? (
           <p className="text-muted-foreground">Admins only. <Link to="/dashboard" className="text-primary underline">Back to dashboard</Link></p>

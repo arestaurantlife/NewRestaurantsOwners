@@ -14,8 +14,6 @@ import {
 import {
   BookOpen,
   FileText,
-  Palette,
-  MapPin,
   Loader2,
   LogOut,
   User,
@@ -107,8 +105,6 @@ const Dashboard = () => {
     { icon: HeartHandshake, title: "Community Support", description: "Connect with other restaurant owners", href: "/features/community-support", available: true },
     { icon: BookOpen, title: "eBook Library", description: "Download eBooks included with your plan", href: "/library", available: true },
     { icon: BookOpen, title: "Learning Library", description: "Courses, videos and podcasts from successful operators", href: "/learn", available: true },
-    { icon: Palette, title: "Design Services", description: "Get professional menu and branding design", href: "#", available: false },
-    { icon: MapPin, title: "Supplier Finder", description: "Find trusted suppliers in your area", href: "#", available: false },
   ];
 
   return (
@@ -148,7 +144,7 @@ const Dashboard = () => {
                 <Link to="/admin/refund-check">Refund check</Link>
               </Button>
               <Button variant="outline" size="sm" asChild>
-                <Link to="/admin/waitlist">Waiting list</Link>
+                <Link to="/admin/waitlist">Exclusive Code signups</Link>
               </Button>
             </div>
           )}
@@ -247,23 +243,10 @@ const Dashboard = () => {
                 <CardDescription>{feature.description}</CardDescription>
               </CardHeader>
               <CardContent>
-                {feature.available ? (
-                  <Button variant="outline" className="w-full" asChild>
-                    <Link to={feature.href}>Open</Link>
-                  </Button>
-                ) : (
-                  <Button variant="outline" className="w-full" disabled>
-                    Coming Soon
-                  </Button>
-                )}
+                <Button variant="outline" className="w-full" asChild>
+                  <Link to={feature.href}>Open</Link>
+                </Button>
               </CardContent>
-              {!feature.available && (
-                <div className="absolute top-4 right-4">
-                  <span className="text-xs bg-muted px-2 py-1 rounded-full text-muted-foreground">
-                    Coming Soon
-                  </span>
-                </div>
-              )}
             </Card>
           ))}
         </div>

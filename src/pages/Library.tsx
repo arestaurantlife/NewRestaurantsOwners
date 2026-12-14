@@ -77,7 +77,7 @@ const EbookCard = ({ book, cover, isAdmin, onEdit, onUploaded }: { book: Ebook; 
       setLocked(true);
       return toast({ title: `Included with a paid ${TIER_LABEL[book.min_tier]} plan or above`, description: "eBooks unlock after your free trial ends, or buy the combo now." });
     }
-    if (!data.url) return toast({ title: "File coming soon", description: "This eBook hasn't been uploaded yet." });
+    if (!data.url) return toast({ title: "File not available yet", description: "This eBook hasn't been uploaded yet." });
     try {
       await downloadMedia(data.url, `${book.title}.pdf`);
     } catch {
@@ -134,9 +134,7 @@ const EbookCard = ({ book, cover, isAdmin, onEdit, onUploaded }: { book: Ebook; 
             </Button>
             <PrivacyNotice purchasing />
             </>
-          ) : (
-            <p className="text-center text-xs text-muted-foreground">Individual purchase coming soon</p>
-          )}
+          ) : null}
           {isAdmin && (
             <label className="block">
               <input type="file" accept="application/pdf,.epub" className="hidden" onChange={(e) => uploadFile(e.target.files?.[0])} disabled={!!busy} />
@@ -308,7 +306,7 @@ const Library = () => {
         {loading ? (
           <div className="flex justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
         ) : books.length === 0 ? (
-          <p className="text-center text-muted-foreground py-20">New eBooks are coming soon.</p>
+          <p className="text-center text-muted-foreground py-20">New eBooks are added regularly.</p>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {books.map((b) => (

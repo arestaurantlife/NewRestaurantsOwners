@@ -105,7 +105,7 @@ const Learn = () => {
         {loading ? (
           <div className="flex justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
         ) : shown.length === 0 ? (
-          <p className="text-center text-muted-foreground py-20">New content is coming soon. Check back shortly.</p>
+          <p className="text-center text-muted-foreground py-20">New content is added regularly.</p>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {shown.map((item) => <ItemCard key={item.id} item={item} />)}

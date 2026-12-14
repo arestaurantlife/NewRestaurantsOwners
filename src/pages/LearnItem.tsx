@@ -171,7 +171,7 @@ const LearnItem = () => {
           <section>
             <h2 className="font-display text-2xl font-bold text-foreground mb-4">Lessons</h2>
             {lessons.length === 0 ? (
-              <p className="text-muted-foreground">Lessons are coming soon.</p>
+              <p className="text-muted-foreground">Lessons for this course are being added.</p>
             ) : (
               <ol className="space-y-3">
                 {lessons.map((l, i) => (

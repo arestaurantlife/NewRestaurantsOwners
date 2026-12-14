@@ -136,10 +136,6 @@ const Pricing = ({ content }: { content?: Record<string, unknown> }) => {
                     </div>
                   </>}
 
-                {comingSoon && <div className="pointer-events-none absolute top-7 -right-12 z-20 w-48 rotate-45 bg-primary/70 backdrop-blur-sm py-1.5 text-center text-xs font-bold tracking-widest text-primary-foreground border-y border-gold/60 shadow-soft">
-                    COMING SOON
-                  </div>}
-
                 {isCurrent && <div className="absolute -top-4 right-4 z-10">
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-green-500 text-white text-xs font-semibold">
                       <Check className="w-3 h-3" />

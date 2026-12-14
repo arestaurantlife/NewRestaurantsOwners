@@ -19,7 +19,7 @@ export const heroDefaults = {
   primaryHref: "#pricing",
   secondaryHref: "#how-it-works",
   ratingText: "",
-  watermark: "UNDER CONSTRUCTION - WEBSITE COMING SOON",
+  watermark: "",
 };
 
 const Hero = ({ content }: { content?: Record<string, unknown> }) => {

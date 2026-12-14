@@ -29,6 +29,8 @@ const PdfResourceCard = ({
   onAccess,
 }: PdfResourceCardProps) => {
   const isPlaceholder = !url || url === "#";
+  // Members never see a resource with no file; admins keep it so they can remove it.
+  if (isPlaceholder && !onDelete) return null;
 
   return (
     <div className="flex items-start gap-4 bg-card border border-border rounded-2xl p-5 shadow-soft hover:shadow-elevated transition-all">
@@ -73,13 +75,15 @@ const PdfResourceCard = ({
               </Button>
             }
           />
-          <Button size="sm" variant="outline" disabled={isPlaceholder} onClick={async () => {
+          {isPlaceholder ? (
+            <span className="self-center text-sm text-muted-foreground">No file uploaded</span>
+          ) : <Button size="sm" variant="outline" onClick={async () => {
             try { await downloadMedia(url, `${title}.pdf`); onAccess?.("download"); }
             catch { toast.error("Couldn't download this PDF. Please try again."); }
           }}>
             <Download className="w-4 h-4 mr-2" />
-            {isPlaceholder ? "Coming soon" : "Download"}
-          </Button>
+            Download
+          </Button>}
           {onDelete && (
             <Button
               size="sm"

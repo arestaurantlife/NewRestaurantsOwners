@@ -31,13 +31,18 @@ const BUCKET = "feature-pdfs";
 
 const FeaturePdfLibrary = ({ featureSlug, quickLinkTags }: Props) => {
   const { isAdmin } = useIsAdmin();
-  const [rows, setRows] = useState<FeaturePdfRow[]>([]);
+  const [allRows, setRows] = useState<FeaturePdfRow[]>([]);
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [locked, setLocked] = useState<null | "signin" | "subscribe">(null);
+  // Members only see resources that have a file; admins also see the ones without.
+  const rows = useMemo(
+    () => (isAdmin ? allRows : allRows.filter((r) => urls[r.id])),
+    [allRows, urls, isAdmin],
+  );
   const logAccess = useCallback((id: string, action: "view" | "download") => {
     supabase.functions.invoke("log-pdf-access", { body: { id, action } }).catch(() => {});
   }, []);

@@ -78,7 +78,7 @@ export default function LaunchWaitlist() {
       <DialogContent className="w-[calc(100%-2rem)] max-w-lg max-h-[90dvh] overflow-y-auto rounded-lg border-gold/30 p-6 sm:p-8">
         {sent ? <div className="py-8 text-center space-y-4" role="status">
           <CheckCircle2 className="w-12 h-12 text-primary mx-auto" />
-          <DialogTitle className="font-display text-3xl">You’re on the list.</DialogTitle>
+          <DialogTitle className="font-display text-3xl">You’re registered.</DialogTitle>
           <DialogDescription>Your email is registered for your Exclusive Code and the 30% first-month Professional offer. Thank you for joining New Restaurants Owners.</DialogDescription>
           <Button variant="outline" onClick={() => setOpen(false)}>Back to NRO</Button>
         </div> : <>

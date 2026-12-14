@@ -20,10 +20,11 @@ interface PdfViewerDialogProps {
 }
 
 const PdfViewerDialog = ({ title, url, trigger, onAccess }: PdfViewerDialogProps) => {
-  const isPlaceholder = !url || url === "#";
+  // A resource with no uploaded file has nothing to open, so it is not offered.
+  if (!url || url === "#") return null;
 
   return (
-    <Dialog onOpenChange={(o) => o && !isPlaceholder && onAccess?.("view")}>
+    <Dialog onOpenChange={(o) => o && onAccess?.("view")}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="max-w-[95vw] w-[95vw] h-[90vh] p-0 flex flex-col">
         <DialogHeader className="px-6 pt-6 pb-3 border-b">
@@ -31,29 +32,15 @@ const PdfViewerDialog = ({ title, url, trigger, onAccess }: PdfViewerDialogProps
         </DialogHeader>
 
         <div className="flex-1 min-h-0 bg-muted/30">
-          {isPlaceholder ? (
-            <div className="h-full flex items-center justify-center p-8 text-center">
-              <div>
-                <p className="font-display text-xl font-bold text-foreground mb-2">
-                  Coming soon
-                </p>
-                <p className="text-muted-foreground">
-                  This PDF hasn't been uploaded yet.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <iframe
-              src={url}
-              title={title}
-              className="w-full h-full border-0"
-            />
-          )}
+          <iframe
+            src={url}
+            title={title}
+            className="w-full h-full border-0"
+          />
         </div>
 
         <DialogFooter className="px-6 py-3 border-t sm:justify-start gap-2">
-          {!isPlaceholder && (
-            <>
+          <>
               <Button variant="outline" size="sm" asChild>
                 <a href={url} target="_blank" rel="noopener noreferrer">
                   <ExternalLink className="w-4 h-4 mr-2" />
@@ -67,8 +54,7 @@ const PdfViewerDialog = ({ title, url, trigger, onAccess }: PdfViewerDialogProps
                   <Download className="w-4 h-4 mr-2" />
                   Download
               </Button>
-            </>
-          )}
+          </>
         </DialogFooter>
       </DialogContent>
     </Dialog>
