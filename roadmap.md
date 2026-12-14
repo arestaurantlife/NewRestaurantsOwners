@@ -58,3 +58,10 @@
 - [x] Each signup gets a personal single-use code by email, locked to their email and to new subscribers.
 - [ ] When payments switch from test to live, create the same discount in live mode (same ID) with the live Starter and Professional products.
 - [ ] Owner decides whether the 4 people who signed up before codes existed should be emailed a code.
+
+# Public launch and live payments
+- [ ] Connect the owner's activated live Stripe account securely.
+- [ ] Recreate Starter, Professional and Enterprise memberships at $47, $97 and $197 per month; preserve Starter's 7-day trial and card-required disclosure.
+- [ ] Recreate "30% off NRO" for the first paid month of Starter and Professional, then update every plan mapping and access check together.
+- [ ] Configure and verify the live Stripe webhook, billing portal, checkout and discount redemption without making a real charge.
+- [ ] Publish the site and verify the public launch experience.
