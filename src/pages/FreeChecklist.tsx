@@ -69,7 +69,7 @@ export default function FreeChecklist() {
             <Button asChild size="lg" className="h-auto min-h-14 w-full whitespace-normal px-4 py-3">
               <a href={checklistPdf.url} download={checklistPdf.original_filename}><Download />Download the checklist (PDF)</a>
             </Button>
-            <p className="mt-4 text-sm leading-relaxed">NewRestaurantsOwners.com membership opens December 15.{marketingConsent ? " We'll email you when doors open." : ""}</p>
+            <p className="mt-4 text-sm leading-relaxed">Thank you for joining NewRestaurantsOwners.com.</p>
             {activeSocialLinks().length > 0 && (
               <div className="mt-6 flex items-center gap-3">
                 <p className="text-sm font-semibold">Follow us</p>
@@ -83,7 +83,7 @@ export default function FreeChecklist() {
             <div className="space-y-1.5"><Label htmlFor="checklist-email">Email</Label><Input id="checklist-email" name="email" type="email" autoComplete="email" required maxLength={255} value={email} onChange={e => setEmail(e.target.value)} className="h-12 bg-card text-base" aria-describedby={error ? "checklist-error" : undefined} /></div>
             <label className="flex items-start gap-3 text-xs leading-relaxed cursor-pointer py-1">
               <Checkbox className="mt-0.5 shrink-0" checked={marketingConsent} onCheckedChange={value => setMarketingConsent(value === true)} />
-              <span>Email me when NewRestaurantsOwners.com membership opens December 15. I can unsubscribe anytime.</span>
+              <span>Email me when NewRestaurantsOwners.com membership opens. I can unsubscribe anytime.</span>
             </label>
             {error && <p id="checklist-error" role="alert" className="text-sm text-destructive">{error}</p>}
             <Button type="submit" disabled={busy} size="lg" className="w-full min-h-14 h-auto whitespace-normal px-4 py-3">{busy ? <Loader2 className="animate-spin" /> : <Download />} {busy ? "Getting your checklist…" : "Send me the free checklist"}</Button>
