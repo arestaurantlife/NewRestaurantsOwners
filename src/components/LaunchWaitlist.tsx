@@ -65,7 +65,7 @@ export default function LaunchWaitlist() {
 
         <span className="flex flex-col gap-5 pt-5 sm:flex-row sm:items-end sm:justify-between">
           <span className="max-w-md">
-            <span className="mt-2 block font-display text-2xl leading-snug text-primary-foreground">Join for <span className="text-gradient-gold">30% off</span> your first month of Professional.</span>
+            <span className="mt-2 block font-display text-2xl leading-snug text-primary-foreground">Join for 30% off your first month of  Starter or Professional Plans.</span>
           </span>
           <span className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-gold/60 bg-gold px-5 py-2.5 text-sm font-semibold text-charcoal shadow-gold transition-all duration-300 group-hover:bg-gold-light group-focus-visible:bg-gold-light">
             Get your exclusive code here
