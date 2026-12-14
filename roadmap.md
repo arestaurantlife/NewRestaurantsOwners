@@ -60,9 +60,9 @@
 - [ ] Owner decides whether the 4 people who signed up before codes existed should be emailed a code.
 
 # Public launch and live payments
-- [ ] Connect the owner's activated live Stripe account securely.
-- [ ] Help the owner replace the Stripe key through the secure form; saved secret values cannot be displayed.
-- [ ] Recreate Starter, Professional and Enterprise memberships at $47, $97 and $197 per month; preserve Starter's 7-day trial and card-required disclosure.
+- [ ] Connect the owner's activated live Stripe account securely (blocked: the owner declined the key replacement form).
+- [x] Confirm a Stripe key is saved and provide the secure replacement form; saved secret values cannot be displayed. No key was changed.
+- [ ] Recreate Starter and Professional memberships at $47 and $97 per month; preserve Starter's 7-day trial and card-required disclosure, and review existing Enterprise mappings before switching accounts.
 - [ ] Recreate "30% off NRO" for the first paid month of Starter and Professional, then update every plan mapping and access check together.
 - [ ] Configure and verify the live Stripe webhook, billing portal, checkout and discount redemption without making a real charge.
 - [ ] Publish the site and verify the public launch experience.
