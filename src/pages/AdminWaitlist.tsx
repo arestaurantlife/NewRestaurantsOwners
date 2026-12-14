@@ -53,7 +53,7 @@ const AdminWaitlist = () => {
       <Header />
       <main className="container mx-auto px-4 pt-28 pb-20 max-w-5xl">
         <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-2">Waiting list</h1>
-        <p className="text-muted-foreground mb-8">Everyone who signed up for the December 15, 2026 launch offer.</p>
+        <p className="text-muted-foreground mb-8">Everyone who signed up for the launch offer.</p>
         {loading ? <Loader2 className="w-6 h-6 animate-spin" /> : !isAdmin ? (
           <p className="text-muted-foreground">Admins only. <Link to="/dashboard" className="text-primary underline">Back to dashboard</Link></p>
         ) : (
