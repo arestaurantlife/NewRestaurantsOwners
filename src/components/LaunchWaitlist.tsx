@@ -79,7 +79,7 @@ export default function LaunchWaitlist() {
         {sent ? <div className="py-8 text-center space-y-4" role="status">
           <CheckCircle2 className="w-12 h-12 text-primary mx-auto" />
           <DialogTitle className="font-display text-3xl">You’re on the list.</DialogTitle>
-          <DialogDescription>Your email is registered for your Exclusive Code for December 15, 2026 and the 30% first-month Professional offer. Thank you for joining New Restaurants Owners.</DialogDescription>
+          <DialogDescription>Your email is registered for your Exclusive Code and the 30% first-month Professional offer. Thank you for joining New Restaurants Owners.</DialogDescription>
           <Button variant="outline" onClick={() => setOpen(false)}>Back to NRO</Button>
         </div> : <>
           <div className="flex items-center gap-2 text-primary text-xs uppercase font-semibold"><Mail className="w-4 h-4" /> NRO · Exclusive Code</div>
