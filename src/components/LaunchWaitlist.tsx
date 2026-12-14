@@ -60,7 +60,7 @@ export default function LaunchWaitlist() {
               <span className="mt-1 block text-xs text-primary-foreground/60">An exclusive first-month offer</span>
             </span>
           </span>
-          <span className="hidden rounded-full border border-gold/30 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-gold sm:block">12 · 15 · 2026</span>
+          <span className="hidden rounded-full border border-gold/30 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-gold sm:block"></span>
         </span>
 
         <span className="flex flex-col gap-5 pt-5 sm:flex-row sm:items-end sm:justify-between">
@@ -68,7 +68,7 @@ export default function LaunchWaitlist() {
             <span className="mt-2 block font-display text-2xl leading-snug text-primary-foreground">Join for <span className="text-gradient-gold">30% off</span> your first month of Professional.</span>
           </span>
           <span className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-gold/60 bg-gold px-5 py-2.5 text-sm font-semibold text-charcoal shadow-gold transition-all duration-300 group-hover:bg-gold-light group-focus-visible:bg-gold-light">
-            Join the waiting list
+            Get your exclusive code here
             <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
           </span>
         </span>
