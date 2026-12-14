@@ -84,14 +84,14 @@ export default function LaunchWaitlist() {
         </div> : <>
           <div className="flex items-center gap-2 text-primary text-xs uppercase font-semibold"><Mail className="w-4 h-4" /> NRO · Exclusive Code</div>
           <DialogTitle className="font-display text-3xl leading-tight text-foreground">Your next chapter starts here.</DialogTitle>
-          <DialogDescription className="leading-relaxed">New Restaurants Owners launches December 15, 2026. Join for 30% off your first month of Professional. The discount applies to your first month only.</DialogDescription>
+          <DialogDescription className="leading-relaxed">New Restaurants Owners launches December 15, 2026. Join for 30% off your first month of Starter or Professional Plan. The discount applies to your first month only.</DialogDescription>
           <form onSubmit={submit} className="space-y-4 mt-2" noValidate>
             <div className="space-y-2"><Label htmlFor="waitlist-name">Your name</Label><Input id="waitlist-name" autoComplete="name" required maxLength={100} value={name} onChange={e => setName(e.target.value)} /></div>
             <div className="space-y-2"><Label htmlFor="waitlist-email">Email address</Label><Input id="waitlist-email" type="email" autoComplete="email" required maxLength={255} value={email} onChange={e => setEmail(e.target.value)} /></div>
             <div className="hidden" aria-hidden="true"><label htmlFor="waitlist-website">Website</label><input id="waitlist-website" tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)} /></div>
             <div className="flex items-start gap-3"><Checkbox id="waitlist-consent" checked={consent} onCheckedChange={value => setConsent(value === true)} className="mt-1 shrink-0" /><Label htmlFor="waitlist-consent" className="text-xs leading-relaxed font-normal">{WAITLIST_CONSENT}</Label></div>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-            <Button className="w-full gap-2" type="submit" disabled={sending}>{sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowUpRight className="w-4 h-4" />}{sending ? "Joining…" : "Join the waiting list"}</Button>
+            <Button className="w-full gap-2" type="submit" disabled={sending}>{sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowUpRight className="w-4 h-4" />}{sending ? "Joining…" : "Get your Exclusive Code Now"}</Button>
             <PrivacyNotice />
           </form>
         </>}
