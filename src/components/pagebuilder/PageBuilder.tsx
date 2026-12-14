@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { Block, BlockDesign, designClass, designStyle, newId } from "@/pagebuilder/types";
 import { SECTIONS, defaultBlocks } from "@/pagebuilder/registry";
@@ -47,6 +48,7 @@ const HOME_CALCULATOR_ANCHORS = ["howItWorks", "pricing", "testimonials"];
 
 const PageBuilder = ({ slug = "home", fallback }: Props) => {
   const { isAdmin } = useIsAdmin();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [editing, setEditing] = useState(false);
   const status = editing ? "draft" : "published";
   const defaults = useMemo(
@@ -66,6 +68,19 @@ const PageBuilder = ({ slug = "home", fallback }: Props) => {
     setDirty(false);
     setEditingId(null);
   }, [status, slug]);
+
+  useEffect(() => {
+    if (isAdmin && searchParams.get("edit") === "true") setEditing(true);
+  }, [isAdmin, searchParams]);
+
+  const exitEditing = () => {
+    setEditing(false);
+    if (searchParams.has("edit")) {
+      const next = new URLSearchParams(searchParams);
+      next.delete("edit");
+      setSearchParams(next, { replace: true });
+    }
+  };
 
   const list = blocks ?? defaults();
   const showFeatureCalculator = slug === "features/financial-operations" || slug === "features/food-cost-control";
@@ -316,7 +331,7 @@ const PageBuilder = ({ slug = "home", fallback }: Props) => {
                 size="sm"
                 variant="ghost"
                 className="text-white hover:text-white hover:bg-white/10"
-                onClick={() => setEditing(false)}
+                onClick={exitEditing}
               >
                 <X className="w-4 h-4 mr-1" /> Exit
               </Button>
