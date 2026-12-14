@@ -84,7 +84,7 @@ export default function LaunchWaitlist() {
         </div> : <>
           <div className="flex items-center gap-2 text-primary text-xs uppercase font-semibold"><Mail className="w-4 h-4" /> NRO · Exclusive Code</div>
           <DialogTitle className="font-display text-3xl leading-tight text-foreground">Your next chapter starts here.</DialogTitle>
-          <DialogDescription className="leading-relaxed">New Restaurants Owners launches December 15, 2026. Join for 30% off your first month of Starter or Professional Plan. The discount applies to your first month only.</DialogDescription>
+          <DialogDescription className="leading-relaxed">New Restaurants Owners . Join for 30% off your first month of Starter or Professional Plan. The discount applies to your first month only.</DialogDescription>
           <form onSubmit={submit} className="space-y-4 mt-2" noValidate>
             <div className="space-y-2"><Label htmlFor="waitlist-name">Your name</Label><Input id="waitlist-name" autoComplete="name" required maxLength={100} value={name} onChange={e => setName(e.target.value)} /></div>
             <div className="space-y-2"><Label htmlFor="waitlist-email">Email address</Label><Input id="waitlist-email" type="email" autoComplete="email" required maxLength={255} value={email} onChange={e => setEmail(e.target.value)} /></div>
