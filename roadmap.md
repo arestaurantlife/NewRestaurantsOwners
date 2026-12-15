@@ -75,7 +75,7 @@
 - [ ] Not deployed or published yet. Before deploying, the four prices must exist in the Stripe account the saved key belongs to (as secrets or lookup keys), or checkout fails and members' plans read as unknown.
 - [ ] Live switch requires saving the live STRIPE_SECRET_KEY.
 - [x] The live NRO webhook endpoint for stripe-webhook exists in Stripe (owner confirmed).
-- [ ] Its signing secret (STRIPE_WEBHOOK_SECRET) is not saved in this project yet; until it is, trial reminders and failed-payment emails are not sent.
+- [x] STRIPE_WEBHOOK_SECRET is saved in this project (owner entered it; not yet verified against a live Stripe event).
 - [ ] Interval switching between monthly and annual must be turned on in the Stripe customer portal settings.
 - [ ] STARTER_ANNUAL_TRIAL_DAYS is 7 pending final confirmation.
 - [ ] Checkout now uses automatic tax with a required billing address, which needs Stripe Tax set up in the Stripe account; the Exclusive Code coupon is now `nro_first_month_30` and must exist there (monthly plans only).
