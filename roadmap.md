@@ -44,6 +44,7 @@
 
 # Selected security fixes
 - [x] Protect existing Exclusive Code signups behind verified email ownership; regression tests pass and function deployed.
+- [x] Earlier signups that never received a code get it once, at their own address, when their email is re-entered; the public response stays identical.
 - [x] Remove contact-form private activity checks; insert-only delivery regression tests pass and function deployed.
 - [x] Sanitize saved editor markup before direct browser insertion.
 - [x] Bound admin refund email input before format validation.

@@ -78,7 +78,7 @@ export default function LaunchWaitlist() {
         {sent ? <div className="py-8 text-center space-y-4" role="status">
           <CheckCircle2 className="w-12 h-12 text-primary mx-auto" />
           <DialogTitle className="font-display text-3xl">You’re registered.</DialogTitle>
-          <DialogDescription>Thank you for your request. If this is your first signup, check your email for your Exclusive Code. If you signed up before, sign in with a verified account using the same email address, then submit this form again to request your code. The code gives you 30% off your first month of the Starter or Professional monthly plan.</DialogDescription>
+          <DialogDescription>Thank you for your request. Check your email for your Exclusive Code. If it was already sent to you, look for that earlier email, or sign in with the same email address and submit this form again to have it re-sent. The code gives you 30% off your first month of the Starter or Professional monthly plan.</DialogDescription>
           <Button variant="outline" onClick={() => setOpen(false)}>Back to NRO</Button>
         </div> : <>
           <div className="flex items-center gap-2 text-primary text-xs uppercase font-semibold"><Mail className="w-4 h-4" /> NRO · Exclusive Code</div>

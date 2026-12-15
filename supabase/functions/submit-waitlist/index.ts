@@ -41,41 +41,61 @@ Deno.serve(async req => {
     if (waitlistLimited(`${ip}:${email}`)) return json({ error: 'Too many signups. Please try again later.' }, 429)
     const { data: row, error } = await admin.from('waitlist_submissions').insert({ name, email, marketing_consent: true, consent_text: consentText, ip_hash: ipHash }).select('id').single()
     if (error && error.code !== '23505') return json({ error: 'Could not save your signup. Please try again.' }, 500)
-    // A public duplicate is a no-op, never authority to read or change a row.
-    // Resending requires a server-verified session with this confirmed email.
-    let signup: { id: string; name: string; promo_code: string | null } | null =
-      row ? { id: row.id, name, promo_code: null } : null
-    if (error?.code === '23505') {
-      const token = req.headers.get('Authorization')?.match(/^Bearer\s+(.+)$/i)?.[1]
-      if (!token) return json({ ok: true })
-      const { data: auth, error: authError } = await admin.auth.getUser(token)
-      if (authError || !auth.user?.email_confirmed_at || auth.user.email?.trim().toLowerCase() !== email) return json({ ok: true })
-      const { data: ownSignup } = await admin.from('waitlist_submissions').select('id,name,promo_code').eq('email', auth.user.email.trim().toLowerCase()).maybeSingle()
-      signup = ownSignup
-    }
-    if (!signup) return json({ error: 'Could not save your signup. Please try again.' }, 500)
-    const codeUnavailable = () => json({ error: 'We could not send your code just now. Please submit the form again in a moment.' }, 503)
-    let code: string | null = signup.promo_code
-    if (!code) {
-      const stripeKey = Deno.env.get('STRIPE_SECRET_KEY')
-      if (!stripeKey) return codeUnavailable()
+    type Signup = { id: string; name: string; promo_code: string | null }
+    // Issues the code if the signup has none, then emails it to the signup's own address.
+    const deliverCode = async (signup: Signup): Promise<boolean> => {
+      let code = signup.promo_code
+      if (!code) {
+        const stripeKey = Deno.env.get('STRIPE_SECRET_KEY')
+        if (!stripeKey) return false
+        try {
+          const issued = await issueExclusiveCode(stripeKey, { id: signup.id, email, name: signup.name })
+          code = issued.code
+          await admin.from('waitlist_submissions').update({ promo_code: code, stripe_promotion_code_id: issued.promotionCodeId }).eq('id', signup.id)
+        } catch (e) {
+          console.error('Exclusive Code could not be issued:', e instanceof Error ? e.message : 'unknown error')
+          return false
+        }
+      }
       try {
-        const issued = await issueExclusiveCode(stripeKey, { id: signup.id, email, name: signup.name })
-        code = issued.code
-        await admin.from('waitlist_submissions').update({ promo_code: code, stripe_promotion_code_id: issued.promotionCodeId }).eq('id', signup.id)
-      } catch (e) {
-        console.error('Exclusive Code could not be issued:', e instanceof Error ? e.message : 'unknown error')
-        return codeUnavailable()
+        // One email per signup per day, whatever triggers it.
+        await sendTemplateEmail('exclusive-code', email, { templateData: { name: signup.name, code }, idempotencyKey: `exclusive-code-${signup.id}-${new Date().toISOString().slice(0, 10)}` })
+        await admin.from('waitlist_submissions').update({ promo_code_sent_at: new Date().toISOString() }).eq('id', signup.id)
+        return true
+      } catch {
+        console.error('Exclusive Code email failed.')
+        return false
       }
     }
-    try {
-      // One initial email, or an authenticated owner's resend, per day.
-      await sendTemplateEmail('exclusive-code', email, { templateData: { name: signup.name, code }, idempotencyKey: `exclusive-code-${signup.id}-${new Date().toISOString().slice(0, 10)}` })
-      await admin.from('waitlist_submissions').update({ promo_code_sent_at: new Date().toISOString() }).eq('id', signup.id)
-    } catch {
-      console.error('Exclusive Code email failed.')
-      return codeUnavailable()
+    const codeUnavailable = () => json({ error: 'We could not send your code just now. Please submit the form again in a moment.' }, 503)
+    if (error?.code === '23505') {
+      // A verified owner of this email may have the code re-sent (once a day).
+      const token = req.headers.get('Authorization')?.match(/^Bearer\s+(.+)$/i)?.[1]
+      const { data: auth, error: authError } = token ? await admin.auth.getUser(token) : { data: { user: null }, error: null }
+      if (!authError && auth.user?.email_confirmed_at && auth.user.email?.trim().toLowerCase() === email) {
+        const { data: ownSignup } = await admin.from('waitlist_submissions').select('id,name,promo_code').eq('email', email).maybeSingle()
+        if (!ownSignup) return json({ error: 'Could not save your signup. Please try again.' }, 500)
+        return (await deliverCode(ownSignup)) ? json({ ok: true }) : codeUnavailable()
+      }
+      // Anyone else: a signup whose code was never emailed gets it once, at its own
+      // address. The atomic claim makes that one email ever; nothing about the row
+      // reaches the caller, and the work runs after the identical response is sent.
+      const { data: claimed } = await admin.from('waitlist_submissions').update({ promo_code_sent_at: new Date().toISOString() })
+        .eq('email', email).is('promo_code_sent_at', null).select('id,name,promo_code')
+      const pending = (claimed as Signup[] | null)?.[0]
+      if (pending) {
+        const work = deliverCode(pending).then(async sent => {
+          // Release the claim so a later submission can try again.
+          if (!sent) await admin.from('waitlist_submissions').update({ promo_code_sent_at: null }).eq('id', pending.id)
+        }).catch(() => console.error('Exclusive Code delivery for an earlier signup failed.'))
+        const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime
+        if (runtime?.waitUntil) runtime.waitUntil(work)
+        else await work
+      }
+      return json({ ok: true })
     }
+    if (!row) return json({ error: 'Could not save your signup. Please try again.' }, 500)
+    if (!(await deliverCode({ id: row.id, name, promo_code: null }))) return codeUnavailable()
     if (row) {
       try {
         await sendTemplateEmail('waitlist-notification', 'support@newrestaurantsowners.com', { templateData: { name, email }, idempotencyKey: `waitlist-notify-${row.id}` })
