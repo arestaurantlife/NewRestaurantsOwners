@@ -62,7 +62,7 @@
 - [ ] Owner decides whether the 4 people who signed up before codes existed should be emailed a code.
 
 # Public launch and live payments
-- [ ] Connect the owner's activated live Stripe account securely (blocked: the owner declined the key replacement form).
+- [x] Connect the owner's activated live Stripe account securely; replacement key saved and validated through the secure form.
 - [x] Confirm a Stripe key is saved and provide the secure replacement form; saved secret values cannot be displayed. No key was changed.
 - [ ] Recreate Starter and Professional memberships at $47 and $97 per month; preserve Starter's 7-day trial and card-required disclosure, and review existing Enterprise mappings before switching accounts.
 - [ ] Recreate "30% off NRO" for the first paid month of Starter and Professional, then update every plan mapping and access check together.
@@ -73,9 +73,12 @@
 - [x] Monthly/Annual toggle on the homepage pricing section: Starter $47/month or $470/year, Professional $97/month or $970/year; Enterprise shown as "Coming soon" with no price or checkout.
 - [x] Server price config (`_shared/prices.ts`): price IDs come from the secrets STRIPE_PRICE_STARTER_MONTHLY, STRIPE_PRICE_STARTER_ANNUAL, STRIPE_PRICE_PRO_MONTHLY and STRIPE_PRICE_PRO_ANNUAL, falling back to the Stripe lookup keys nro_starter_monthly, nro_starter_annual, nro_professional_monthly and nro_professional_annual; plan access is derived from those prices.
 - [ ] Not deployed or published yet. Before deploying, the four prices must exist in the Stripe account the saved key belongs to (as secrets or lookup keys), or checkout fails and members' plans read as unknown.
-- [ ] Live switch requires saving the live STRIPE_SECRET_KEY.
+- [x] Live STRIPE_SECRET_KEY saved through the secure form; account metadata identifies the owner's live business account.
 - [x] The live NRO webhook endpoint for stripe-webhook exists in Stripe (owner confirmed).
 - [x] STRIPE_WEBHOOK_SECRET is saved in this project (owner entered it; not yet verified against a live Stripe event).
-- [ ] Interval switching between monthly and annual must be turned on in the Stripe customer portal settings.
+- [ ] Live Stripe returned no billing portal configurations; portal setup, including monthly/annual switching, remains pending.
 - [ ] STARTER_ANNUAL_TRIAL_DAYS is 7 pending final confirmation.
 - [ ] Checkout now uses automatic tax with a required billing address, which needs Stripe Tax set up in the Stripe account; the Exclusive Code coupon is now `nro_first_month_30` and must exist there (monthly plans only).
+
+# Stripe billing refresh
+- [x] Redeployed create-checkout, customer-portal, ebook-checkout, check-subscription and stripe-webhook to pick up the saved key; deployment succeeded without test purchases or frontend publication.
