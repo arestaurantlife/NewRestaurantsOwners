@@ -43,6 +43,8 @@
 - [x] Verify the homepage and signup screen without touching hero, pricing, checkout or scenarios.
 
 # Selected security fixes
+- [x] Protect existing Exclusive Code signups behind verified email ownership; regression tests pass and function deployed.
+- [x] Remove contact-form private activity checks; insert-only delivery regression tests pass and function deployed.
 - [x] Sanitize saved editor markup before direct browser insertion.
 - [x] Bound admin refund email input before format validation.
 - [x] Remove private signup-record lookups from public rate-limit decisions and verify duplicate behavior.

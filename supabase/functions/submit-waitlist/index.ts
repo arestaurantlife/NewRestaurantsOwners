@@ -41,10 +41,18 @@ Deno.serve(async req => {
     if (waitlistLimited(`${ip}:${email}`)) return json({ error: 'Too many signups. Please try again later.' }, 429)
     const { data: row, error } = await admin.from('waitlist_submissions').insert({ name, email, marketing_consent: true, consent_text: consentText, ip_hash: ipHash }).select('id').single()
     if (error && error.code !== '23505') return json({ error: 'Could not save your signup. Please try again.' }, 500)
-    // New and repeat signups take the same path and get the same responses, so a
-    // caller cannot learn whether an email is already registered. A repeat signup
-    // re-sends the existing code to the registered address only.
-    const { data: signup } = await admin.from('waitlist_submissions').select('id,name,promo_code').eq('email', email).maybeSingle()
+    // A public duplicate is a no-op, never authority to read or change a row.
+    // Resending requires a server-verified session with this confirmed email.
+    let signup: { id: string; name: string; promo_code: string | null } | null =
+      row ? { id: row.id, name, promo_code: null } : null
+    if (error?.code === '23505') {
+      const token = req.headers.get('Authorization')?.match(/^Bearer\s+(.+)$/i)?.[1]
+      if (!token) return json({ ok: true })
+      const { data: auth, error: authError } = await admin.auth.getUser(token)
+      if (authError || !auth.user?.email_confirmed_at || auth.user.email?.trim().toLowerCase() !== email) return json({ ok: true })
+      const { data: ownSignup } = await admin.from('waitlist_submissions').select('id,name,promo_code').eq('email', auth.user.email.trim().toLowerCase()).maybeSingle()
+      signup = ownSignup
+    }
     if (!signup) return json({ error: 'Could not save your signup. Please try again.' }, 500)
     const codeUnavailable = () => json({ error: 'We could not send your code just now. Please submit the form again in a moment.' }, 503)
     let code: string | null = signup.promo_code
@@ -61,7 +69,7 @@ Deno.serve(async req => {
       }
     }
     try {
-      // At most one code email per address per day, however often the form is submitted.
+      // One initial email, or an authenticated owner's resend, per day.
       await sendTemplateEmail('exclusive-code', email, { templateData: { name: signup.name, code }, idempotencyKey: `exclusive-code-${signup.id}-${new Date().toISOString().slice(0, 10)}` })
       await admin.from('waitlist_submissions').update({ promo_code_sent_at: new Date().toISOString() }).eq('id', signup.id)
     } catch {
