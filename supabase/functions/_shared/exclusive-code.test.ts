@@ -4,7 +4,7 @@ import { issueExclusiveCode, newExclusiveCode, promotionCodeParams } from './exc
 
 test('every Exclusive Code is single-use, for new subscribers only, and locked to the signup email', () => {
   const p = promotionCodeParams('NRO30-ABCDEFGH', 'cus_123', 'signup-1');
-  assert.equal(p.get('coupon'), 'nro-30-off');
+  assert.equal(p.get('coupon'), 'nro_first_month_30');
   assert.equal(p.get('max_redemptions'), '1');
   assert.equal(p.get('restrictions[first_time_transaction]'), 'true');
   assert.equal(p.get('customer'), 'cus_123');

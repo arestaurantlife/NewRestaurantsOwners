@@ -1,7 +1,7 @@
 // Exclusive Code: one personal, single-use Stripe promotion code per signup email.
 // The coupon "30% off NRO" (30% off the first month, Starter and Professional only)
 // lives in Stripe; each code is locked to the Stripe customer for the signup email.
-export const EXCLUSIVE_COUPON_ID = 'nro-30-off'
+export const EXCLUSIVE_COUPON_ID = 'nro_first_month_30'
 const STRIPE_VERSION = '2023-10-16'
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' // no 0/O/1/I
 

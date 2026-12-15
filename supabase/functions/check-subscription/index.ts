@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { productTiers } from "../_shared/prices.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -10,13 +11,6 @@ const corsHeaders = {
 const logStep = (step: string, details?: Record<string, unknown>) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
   console.log(`[CHECK-SUBSCRIPTION] ${step}${detailsStr}`);
-};
-
-// Map product IDs to tier names
-const PRODUCT_TIERS: Record<string, string> = {
-  "prod_TklF0dW7NLmDbW": "starter",
-  "prod_TklGmoEjtrJEhN": "professional",
-  "prod_TklGsn7x8cQTbx": "enterprise",
 };
 
 serve(async (req) => {
@@ -99,7 +93,8 @@ serve(async (req) => {
     }
 
     const productId = subscription.items.data[0].price.product as string;
-    const tier = PRODUCT_TIERS[productId] || "unknown";
+    // Monthly and annual products of one plan share a tier (derived from the configured prices).
+    const tier = (await productTiers())[productId] || "unknown";
     const subscriptionEnd = new Date(subscription.current_period_end * 1000).toISOString();
     const trialEnd = subscription.trial_end ? new Date(subscription.trial_end * 1000).toISOString() : null;
 

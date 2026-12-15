@@ -1,23 +1,12 @@
-// Stripe pricing tiers configuration
-export const PRICING_TIERS = {
-  starter: {
-    name: "Starter",
-    price_id: "price_1SnFjL7hlrnyTBF1Yy2TWm9C",
-    product_id: "prod_TklF0dW7NLmDbW",
-    price: 47,
-  },
-  professional: {
-    name: "Professional",
-    price_id: "price_1SnFjg7hlrnyTBF1ZJ5this6",
-    product_id: "prod_TklGmoEjtrJEhN",
-    price: 97,
-  },
-  enterprise: {
-    name: "Enterprise",
-    price_id: "price_1SnFkL7hlrnyTBF1VP2iYmm3",
-    product_id: "prod_TklGsn7x8cQTbx",
-    price: 197,
-  },
-} as const;
+// Membership plans sold on the site. Display amounts only: Stripe price IDs live on the server.
+export type PlanKey = "starter" | "professional";
+export type BillingInterval = "monthly" | "annual";
 
-export type TierKey = keyof typeof PRICING_TIERS;
+/** Whole-dollar display prices. */
+export const PLAN_PRICES: Record<PlanKey, Record<BillingInterval, number>> = {
+  starter: { monthly: 47, annual: 470 },
+  professional: { monthly: 97, annual: 970 },
+};
+
+/** Annual price shown as a per-month equivalent, e.g. 470 -> "39.17". */
+export const annualMonthlyEquivalent = (plan: PlanKey) => (PLAN_PRICES[plan].annual / 12).toFixed(2);

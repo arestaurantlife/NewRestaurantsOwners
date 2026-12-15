@@ -6,11 +6,14 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { PRICING_TIERS, TierKey } from "@/lib/stripe";
+import * as RadioGroup from "@radix-ui/react-radio-group";
+import { PLAN_PRICES, annualMonthlyEquivalent, type BillingInterval, type PlanKey } from "@/lib/stripe";
 import { merge } from "@/pagebuilder/types";
 import PrivacyNotice from "@/components/PrivacyNotice";
 import TermsConsent from "@/components/TermsConsent";
 
+// Card position selects the plan. Enterprise is shown but not sold.
+type TierKey = PlanKey | "enterprise";
 const tierKeys: TierKey[] = ["starter", "professional", "enterprise"];
 
 export const pricingDefaults = {
@@ -56,9 +59,11 @@ const Pricing = ({ content }: { content?: Record<string, unknown> }) => {
   const { user, session, subscription } = useAuth();
   const navigate = useNavigate();
   const [loadingPlan, setLoadingPlan] = useState<TierKey | null>(null);
+  const [interval, setBillingInterval] = useState<BillingInterval>("monthly");
+  const annual = interval === "annual";
   const [agreed, setAgreed] = useState<Partial<Record<TierKey, boolean>>>({});
 
-  const handleSubscribe = async (tierKey: TierKey) => {
+  const handleSubscribe = async (tierKey: PlanKey) => {
     if (!agreed[tierKey]) return;
     if (!user || !session) {
       navigate("/auth");
@@ -78,7 +83,7 @@ const Pricing = ({ content }: { content?: Record<string, unknown> }) => {
         return;
       }
       const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: { priceId: PRICING_TIERS[tierKey].price_id, acceptedTerms: true },
+        body: { plan: tierKey, interval, acceptedTerms: true },
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
       if (error) {
@@ -116,6 +121,30 @@ const Pricing = ({ content }: { content?: Record<string, unknown> }) => {
           <p className="text-lg text-muted-foreground">{c.subtitle}</p>
         </div>
 
+        {/* Billing interval */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-12">
+          <RadioGroup.Root
+            orientation="horizontal"
+            value={interval}
+            onValueChange={(v) => { if (v) setBillingInterval(v as BillingInterval); }}
+            aria-label="Billing interval"
+            className="inline-flex rounded-full border border-primary/15 bg-card p-1 shadow-soft"
+          >
+            {(["monthly", "annual"] as const).map((value) => (
+              <RadioGroup.Item
+                key={value}
+                value={value}
+                className="min-w-[7rem] rounded-full px-5 py-2.5 text-sm font-semibold text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
+              >
+                {value === "monthly" ? "Monthly" : "Annual"}
+              </RadioGroup.Item>
+            ))}
+          </RadioGroup.Root>
+          <span className="inline-flex items-center rounded-full bg-gold/15 px-3 py-1 text-xs font-semibold text-gold">
+            Save ~17% · 2 months free
+          </span>
+        </div>
+
         {/* Pricing Cards */}
         <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto items-stretch">
           {c.plans.map((plan, index) => {
@@ -124,7 +153,6 @@ const Pricing = ({ content }: { content?: Record<string, unknown> }) => {
           const features = String(plan.features ?? "").split("\n").map(f => f.trim()).filter(Boolean);
           const isCurrent = isCurrentPlan(key);
           const isLoading = loadingPlan === key;
-          const comingSoon = key === "enterprise" && !isCurrent;
           return <div key={`${plan.name}-${index}`} className={`relative rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 flex flex-col overflow-hidden ${popular ? "pt-16 bg-gradient-hero text-primary-foreground shadow-wine ring-2 ring-gold md:scale-105" : "bg-card border border-primary/10 hover:border-primary/30 shadow-soft hover:shadow-wine"} ${isCurrent ? "ring-2 ring-gold" : ""}`}>
                 {popular && <>
                     <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent" />
@@ -153,14 +181,21 @@ const Pricing = ({ content }: { content?: Record<string, unknown> }) => {
                   </p>
                 </div>
 
-                <div className="mb-6">
-                  <span className={`text-5xl font-display font-bold ${popular ? "text-primary-foreground" : "text-foreground"}`}>
-                    ${plan.price}
-                  </span>
-                  <span className={`text-lg ${popular ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
-                    /{plan.period}
-                  </span>
-                </div>
+                {key === "enterprise" ? <div className="mb-6">
+                    <span className="inline-flex items-center rounded-full border border-gold/40 bg-gold/10 px-4 py-1.5 text-sm font-semibold uppercase tracking-widest text-gold">
+                      Coming soon
+                    </span>
+                  </div> : <div className="mb-6">
+                    <span className={`text-5xl font-display font-bold ${popular ? "text-primary-foreground" : "text-foreground"}`}>
+                      ${annual ? annualMonthlyEquivalent(key) : plan.price}
+                    </span>
+                    <span className={`text-lg ${popular ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
+                      /{annual ? "month" : plan.period}
+                    </span>
+                    {annual && <p className={`mt-1 text-sm ${popular ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
+                        billed ${PLAN_PRICES[key].annual}/year
+                      </p>}
+                  </div>}
 
                 <ul className="space-y-3 mb-8 flex-1">
                   {features.map(feature => <li key={feature} className="flex items-start gap-3">
@@ -171,7 +206,7 @@ const Pricing = ({ content }: { content?: Record<string, unknown> }) => {
                     </li>)}
                 </ul>
 
-                {comingSoon ? <Button size="lg" className="w-full mt-auto" onClick={() => navigate("/contact")}>
+                {key === "enterprise" ? <Button size="lg" className="w-full mt-auto" onClick={() => navigate("/contact")}>
                     Inquire About Enterprise
                   </Button> : <>
                 {!isCurrent && <TermsConsent checked={!!agreed[key]} onChange={(v) => setAgreed((a) => ({ ...a, [key]: v }))} checkboxClassName={popular ? "border-primary-foreground bg-primary-foreground data-[state=checked]:bg-primary-foreground data-[state=checked]:text-primary" : undefined} className={`mt-auto mb-3 ${popular ? "text-primary-foreground/90" : "text-foreground"}`} />}
@@ -183,7 +218,7 @@ const Pricing = ({ content }: { content?: Record<string, unknown> }) => {
                 </Button>
                 <PrivacyNotice purchasing className={`mt-2 ${popular ? "text-primary-foreground/70" : ""}`} />
                 {key === "starter" && <p className={`text-xs text-center mt-2 ${popular ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
-                    Card required. Billed $47/month after 7 days unless cancelled.
+                    {annual ? "Card required. Billed $470/year after 7 days unless cancelled." : "Card required. Billed $47/month after 7 days unless cancelled."}
                   </p>}
                 </>}
               </div>;

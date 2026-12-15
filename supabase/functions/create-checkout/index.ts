@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { consentMetadata, recordConsent } from "../_shared/audit.ts";
+import { checkoutTerms, parsePlanRequest, resolvePriceId } from "../_shared/prices.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -40,27 +41,25 @@ serve(async (req) => {
     if (!user?.email) throw new Error("User not authenticated or email not available");
     logStep("User authenticated", { userId: user.id });
 
-    const ALLOWED_PRICE_IDS = new Set([
-      "price_1SnFjL7hlrnyTBF1Yy2TWm9C", // starter
-      "price_1SnFjg7hlrnyTBF1ZJ5this6", // professional
-      "price_1SnFkL7hlrnyTBF1VP2iYmm3", // enterprise
-    ]);
-
-    const { priceId, acceptedTerms } = await req.json();
-    if (acceptedTerms !== true) {
+    const body = await req.json().catch(() => null);
+    if (body?.acceptedTerms !== true) {
       return new Response(JSON.stringify({ error: "You must agree to the Terms of Service and Refund Policy." }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 400,
       });
     }
-    if (!priceId || !ALLOWED_PRICE_IDS.has(priceId)) {
-      logStep("Invalid price ID rejected", { priceId });
-      return new Response(JSON.stringify({ error: "Invalid price ID" }), {
+    // Only Starter/Professional, monthly/annual; the price itself is chosen on the server.
+    const requested = parsePlanRequest(body);
+    if (!requested) {
+      logStep("Invalid plan rejected");
+      return new Response(JSON.stringify({ error: "Invalid plan" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
         status: 400,
       });
     }
-    logStep("Price ID validated", { priceId });
+    const { plan, interval } = requested;
+    const priceId = await resolvePriceId(requested);
+    logStep("Plan validated", { plan, interval });
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2023-10-16" });
     
@@ -85,9 +84,8 @@ serve(async (req) => {
       }
     }
 
-    const STARTER_PRICE_ID = "price_1SnFjL7hlrnyTBF1Yy2TWm9C";
-    const giveTrial = priceId === STARTER_PRICE_ID && !hasEverSubscribed;
-    logStep("Trial eligibility", { giveTrial, hasEverSubscribed });
+    const { trialDays, allowPromotionCodes } = checkoutTerms(plan, interval, hasEverSubscribed);
+    logStep("Trial eligibility", { trialDays, hasEverSubscribed });
 
     const ALLOWED_ORIGINS = new Set([
       "https://newrestaurantsowners.com",
@@ -102,24 +100,26 @@ serve(async (req) => {
       : "https://newrestaurantsowners.com";
     
     const acceptedAt = new Date().toISOString();
-    const planName = { "price_1SnFjL7hlrnyTBF1Yy2TWm9C": "starter", "price_1SnFjg7hlrnyTBF1ZJ5this6": "professional", "price_1SnFkL7hlrnyTBF1VP2iYmm3": "enterprise" }[priceId as string] ?? priceId;
-    const meta = { ...consentMetadata(acceptedAt), plan: planName, user_id: user.id };
+    const meta = { ...consentMetadata(acceptedAt), plan, interval, user_id: user.id };
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       customer_email: customerId ? undefined : user.email,
+      // Automatic tax needs the billing address saved on a reused customer.
+      ...(customerId ? { customer_update: { address: "auto" } } : {}),
       line_items: [{ price: priceId, quantity: 1 }],
       mode: "subscription",
       ui_mode: "hosted",
-      billing_address_collection: "auto",
+      billing_address_collection: "required",
       phone_number_collection: { enabled: false },
-      automatic_tax: { enabled: false },
+      automatic_tax: { enabled: true },
       integration_identifier: "hosted_web_0001",
       origin_context: "web",
       success_url: `${origin}/dashboard?checkout=success`,
       cancel_url: `${origin}/?checkout=cancelled`,
-      allow_promotion_codes: true,
+      // Promotion codes (Exclusive Code) apply to monthly plans only; annual takes no discount.
+      ...(allowPromotionCodes ? { allow_promotion_codes: true } : {}),
       metadata: meta,
-      subscription_data: { metadata: meta, ...(giveTrial ? { trial_period_days: 7 } : {}) },
+      subscription_data: { metadata: meta, ...(trialDays > 0 ? { trial_period_days: trialDays } : {}) },
       payment_method_collection: "always",
     } as Stripe.Checkout.SessionCreateParams);
 
@@ -127,7 +127,7 @@ serve(async (req) => {
 
     const serviceClient = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false } });
     await recordConsent(serviceClient, req, {
-      user_id: user.id, email: user.email, product: `plan:${planName}`, stripe_session_id: session.id, accepted_at: acceptedAt,
+      user_id: user.id, email: user.email, product: `plan:${plan}:${interval}`, stripe_session_id: session.id, accepted_at: acceptedAt,
     });
 
     return new Response(JSON.stringify({ url: session.url }), {

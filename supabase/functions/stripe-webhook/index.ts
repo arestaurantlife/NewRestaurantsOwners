@@ -2,8 +2,7 @@
 // (Stripe fires it 3 days before a trial converts). Requires STRIPE_WEBHOOK_SECRET.
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
-
-const STARTER_PRODUCT = "prod_TklF0dW7NLmDbW";
+import { productTiers } from "../_shared/prices.ts";
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
@@ -27,10 +26,11 @@ Deno.serve(async (req) => {
     if (event.type === "customer.subscription.trial_will_end") {
       const sub = event.data.object as Stripe.Subscription;
       const item = sub.items.data[0];
-      if (item?.price.product !== STARTER_PRODUCT || !sub.trial_end) return new Response("ignored");
+      if (!item || !sub.trial_end || (await productTiers())[String(item.price.product)] !== "starter") return new Response("ignored");
       const customer = await stripe.customers.retrieve(sub.customer as string);
       if (customer.deleted || !customer.email) return new Response("no email");
-      const amount = item.price.unit_amount ? `$${(item.price.unit_amount / 100).toFixed(0)}/month` : "$47/month";
+      const per = item.price.recurring?.interval === "year" ? "year" : "month";
+      const amount = item.price.unit_amount ? `$${(item.price.unit_amount / 100).toFixed(0)}/${per}` : "$47/month";
       const trialEnd = new Date(sub.trial_end * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
       const result = await sendTemplateEmail("trial-ending", customer.email, {
         templateData: { name: customer.name?.split(" ")[0] ?? "", trialEnd, amount },

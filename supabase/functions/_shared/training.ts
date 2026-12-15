@@ -1,11 +1,5 @@
 import Stripe from "https://esm.sh/stripe@14.21.0";
-
-// Same product -> tier mapping used by check-subscription (single source of truth).
-export const PRODUCT_TIERS: Record<string, string> = {
-  "prod_TklF0dW7NLmDbW": "starter",
-  "prod_TklGmoEjtrJEhN": "professional",
-  "prod_TklGsn7x8cQTbx": "enterprise",
-};
+import { productTiers } from "./prices.ts";
 
 export interface PlanStatus {
   status: string | null; // 'active' | 'trialing' | null
@@ -31,7 +25,7 @@ export async function getPlanStatus(stripe: Stripe, email: string): Promise<Plan
   const productId = sub.items.data[0].price.product as string;
   return {
     status: sub.status,
-    plan: PRODUCT_TIERS[productId] ?? "unknown",
+    plan: (await productTiers())[productId] ?? "unknown",
     current_period_end: new Date(sub.current_period_end * 1000).toISOString(),
   };
 }

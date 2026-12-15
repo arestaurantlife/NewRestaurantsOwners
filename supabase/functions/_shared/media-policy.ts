@@ -1,12 +1,10 @@
 export const TIER_RANK: Record<string, number> = { starter: 1, professional: 2, enterprise: 3 };
-export const PRODUCT_TIERS: Record<string, string> = {
-  prod_TklF0dW7NLmDbW: "starter", prod_TklGmoEjtrJEhN: "professional", prod_TklGsn7x8cQTbx: "enterprise",
-};
 export const BUNDLE_SLUGS = ["psychology-of-restaurant-theft", "service-vs-hospitality", "science-of-restaurant-budget"];
 export interface Subscription { status: string; items: { data: { price: { product: unknown } }[] } }
-export function qualifies(subs: Subscription[], tier: string, allowTrial: boolean): boolean {
+/** `productTiers` is the Stripe product -> tier map from `prices.ts` (both billing intervals of a plan share a tier). */
+export function qualifies(subs: Subscription[], tier: string, allowTrial: boolean, productTiers: Record<string, string>): boolean {
   return subs.some(s => (s.status === "active" || (allowTrial && s.status === "trialing")) &&
-    (TIER_RANK[PRODUCT_TIERS[String(s.items.data[0]?.price.product)]] ?? 0) >= (TIER_RANK[tier] ?? 1));
+    (TIER_RANK[productTiers[String(s.items.data[0]?.price.product)]] ?? 0) >= (TIER_RANK[tier] ?? 1));
 }
 export function paidBook(sessions: { mode: string | null; payment_status: string; metadata: Record<string, string> | null }[], book: { id: string; slug: string }): boolean {
   return sessions.some(s => s.mode === "payment" && s.payment_status === "paid" &&

@@ -2,6 +2,7 @@ import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { qualifies, paidBook, visible, featureEligible, safePath, boundedRange } from "../_shared/media-policy.ts";
+import { productTiers } from "../_shared/prices.ts";
 
 const headers = { ...corsHeaders, "Access-Control-Allow-Headers": `${corsHeaders["Access-Control-Allow-Headers"]}, range`,
   "Access-Control-Expose-Headers": "Content-Range, Accept-Ranges, Content-Length, Content-Disposition",
@@ -54,7 +55,7 @@ Deno.serve(async req => {
       if (!item || !visible(item.published, isAdmin) || !item.storage_path) return fail(404);
       if (item.access === "subscriber" && !isAdmin) {
         if (!user) return fail(401);
-        if (!qualifies((await subscriptions()).subs, item.min_tier, true)) return fail(403);
+        if (!qualifies((await subscriptions()).subs, item.min_tier, true, await productTiers())) return fail(403);
       }
       bucket = "content-media"; path = item.storage_path; title = item.title;
     } else if (kind === "thumbnail") {
@@ -73,7 +74,7 @@ Deno.serve(async req => {
       if (kind === "ebook" && !isAdmin) {
         if (!user) return fail(401);
         const access = await subscriptions();
-        if (!qualifies(access.subs, book.min_tier, false) && !paidBook(await access.sessions(), book)) return fail(403);
+        if (!qualifies(access.subs, book.min_tier, false, await productTiers()) && !paidBook(await access.sessions(), book)) return fail(403);
       }
       bucket = "ebooks"; path = kind === "cover" ? book.cover_path : book.storage_path; title = book.title; downloadable = kind === "ebook";
     } else if (kind === "pdf") {

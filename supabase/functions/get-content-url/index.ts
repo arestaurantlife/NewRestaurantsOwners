@@ -2,6 +2,7 @@ import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { logAccess } from "../_shared/audit.ts";
 import { deliveryLink, qualifies } from "../_shared/media-policy.ts";
+import { productTiers } from "../_shared/prices.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -74,7 +75,7 @@ Deno.serve(async (req) => {
       let allowed = false;
       if (customers.data.length) {
         const subs = await stripe.subscriptions.list({ customer: customers.data[0].id, status: "all", limit: 100 });
-        allowed = qualifies(subs.data, item.min_tier, true);
+        allowed = qualifies(subs.data, item.min_tier, true, await productTiers());
       }
       if (!allowed) {
         return json({ allowed: false, reason: "subscribe", min_tier: item.min_tier });
