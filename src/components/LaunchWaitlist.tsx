@@ -43,7 +43,7 @@ export default function LaunchWaitlist() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Get your Exclusive Code for 30% off your first month of Starter or Professional"
+        aria-label="Get your Exclusive Code for 30% off your first month of Starter or Professional Plans"
         className="group relative isolate w-full overflow-hidden rounded-2xl border border-gold/40 bg-charcoal/45 p-5 text-left shadow-2xl backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:border-gold/80 hover:shadow-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-charcoal sm:p-6"
       >
         <span aria-hidden="true" className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent opacity-90" />
