@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
       const customer = await stripe.customers.retrieve(sub.customer as string);
       if (customer.deleted || !customer.email) return new Response("no email");
       const per = item.price.recurring?.interval === "year" ? "year" : "month";
-      const amount = item.price.unit_amount ? `$${(item.price.unit_amount / 100).toFixed(0)}/${per}` : "$47/month";
+      const amount = item.price.unit_amount ? `$${(item.price.unit_amount / 100).toFixed(0)}/${per}` : per === "year" ? "$470/year" : "$47/month";
       const trialEnd = new Date(sub.trial_end * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
       const result = await sendTemplateEmail("trial-ending", customer.email, {
         templateData: { name: customer.name?.split(" ")[0] ?? "", trialEnd, amount },

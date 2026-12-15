@@ -74,7 +74,8 @@
 - [x] Server price config (`_shared/prices.ts`): price IDs come from the secrets STRIPE_PRICE_STARTER_MONTHLY, STRIPE_PRICE_STARTER_ANNUAL, STRIPE_PRICE_PRO_MONTHLY and STRIPE_PRICE_PRO_ANNUAL, falling back to the Stripe lookup keys nro_starter_monthly, nro_starter_annual, nro_professional_monthly and nro_professional_annual; plan access is derived from those prices.
 - [ ] Not deployed or published yet. Before deploying, the four prices must exist in the Stripe account the saved key belongs to (as secrets or lookup keys), or checkout fails and members' plans read as unknown.
 - [ ] Live switch requires saving the live STRIPE_SECRET_KEY.
-- [ ] NRO still needs its own live Stripe webhook endpoint for stripe-webhook, with its live STRIPE_WEBHOOK_SECRET.
+- [x] The live NRO webhook endpoint for stripe-webhook exists in Stripe (owner confirmed).
+- [ ] Its signing secret (STRIPE_WEBHOOK_SECRET) is not saved in this project yet; until it is, trial reminders and failed-payment emails are not sent.
 - [ ] Interval switching between monthly and annual must be turned on in the Stripe customer portal settings.
 - [ ] STARTER_ANNUAL_TRIAL_DAYS is 7 pending final confirmation.
 - [ ] Checkout now uses automatic tax with a required billing address, which needs Stripe Tax set up in the Stripe account; the Exclusive Code coupon is now `nro_first_month_30` and must exist there (monthly plans only).
