@@ -31,14 +31,25 @@ serve(async (req) => {
     );
 
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader) throw new Error("No authorization header provided");
+    const token = authHeader?.startsWith("Bearer ") ? authHeader.slice("Bearer ".length).trim() : "";
+    if (!token) {
+      logStep("ERROR", { message: "No valid authorization token provided" });
+      return new Response(JSON.stringify({ error: "Please sign in to continue." }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 401,
+      });
+    }
 
-    const token = authHeader.replace("Bearer ", "");
     const { data: userData, error: userError } = await supabaseClient.auth.getUser(token);
-    if (userError) throw new Error(`Authentication error: ${userError.message}`);
-    
     const user = userData.user;
-    if (!user?.email) throw new Error("User not authenticated or email not available");
+    if (userError || !user) {
+      logStep("ERROR", { message: userError ? `Authentication error: ${userError.message}` : "User not authenticated" });
+      return new Response(JSON.stringify({ error: "Please sign in to continue." }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 401,
+      });
+    }
+    if (!user.email) throw new Error("User not authenticated or email not available");
     logStep("User authenticated", { userId: user.id });
 
     const body = await req.json().catch(() => null);
