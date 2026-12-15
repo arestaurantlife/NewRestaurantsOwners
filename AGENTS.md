@@ -1,4 +1,5 @@
 # Architecture rules
+- Decode saved plain-text entities in DesignServices and SupplierFinder with `decodePlainText`, then render React text; this preserves literal markup without changing stored content.
 - Deliver private uploaded media through the same-origin media service worker and access-checked `deliver-media` function; never issue direct storage URLs, so each new byte request honors live membership and publication without expiring native playback. Keep audit logging at resource-open operations rather than streaming chunks.
 - Share file eligibility through `_shared/media-policy.ts` across delivery, link discovery and PDF access logging; preserve live Stripe plan/purchase checks so serving and auditing do not disagree.
 - Keep the public checklist funnel isolated at `/free-checklist`, with validated capture, normalized unique emails, optional recorded marketing consent, fixed-recipient owner notifications and a standalone admin signup view; this preserves existing pages and purchase flows.

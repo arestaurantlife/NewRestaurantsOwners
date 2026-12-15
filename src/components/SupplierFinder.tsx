@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { merge } from "@/pagebuilder/types";
 import { useGo } from "@/lib/navigate";
+import { decodePlainText } from "@/lib/decodePlainText";
 
 const categoryIcons = [Truck, Package, Building, Phone];
 
@@ -60,12 +61,12 @@ const SupplierFinder = ({ content }: { content?: Record<string, unknown> }) => {
           {/* Left Content */}
           <div>
             <span className="text-gold font-semibold tracking-wider uppercase text-sm">
-              {c.eyebrow}
+              {decodePlainText(c.eyebrow)}
             </span>
             <h2 className="text-4xl md:text-5xl font-display font-bold text-charcoal mt-4 mb-6">
-              {c.title}
+              {decodePlainText(c.title)}
             </h2>
-            <p className="text-lg text-charcoal/70 mb-8">{c.subtitle}</p>
+            <p className="text-lg text-charcoal/70 mb-8">{decodePlainText(c.subtitle)}</p>
 
             {/* Search Form */}
             {c.showSearch === "yes" ? <form onSubmit={handleSearch} className="flex gap-3 mb-10">
@@ -73,7 +74,7 @@ const SupplierFinder = ({ content }: { content?: Record<string, unknown> }) => {
                 <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-charcoal/40" />
                 <Input
                   type="text"
-                  placeholder={c.searchPlaceholder}
+                  placeholder={decodePlainText(c.searchPlaceholder)}
                   value={zipCode}
                   onChange={(e) => setZipCode(e.target.value)}
                   className="pl-12 h-14 text-lg border-warm-gray/30 focus:border-wine focus:ring-wine"
@@ -81,7 +82,7 @@ const SupplierFinder = ({ content }: { content?: Record<string, unknown> }) => {
               </div>
               <Button type="submit" variant="hero" size="lg" className="h-14 px-8">
                 <Search className="w-5 h-5 mr-2" />
-                {c.searchButton}
+                {decodePlainText(c.searchButton)}
               </Button>
             </form> : null}
 
@@ -99,7 +100,7 @@ const SupplierFinder = ({ content }: { content?: Record<string, unknown> }) => {
                         <Icon className="w-5 h-5 text-wine" />
                       </div>
                       <div>
-                        <h4 className="font-semibold text-charcoal text-sm">{category.name}</h4>
+                        <h4 className="font-semibold text-charcoal text-sm">{decodePlainText(category.name)}</h4>
                       </div>
                     </div>
                   </div>
@@ -111,7 +112,7 @@ const SupplierFinder = ({ content }: { content?: Record<string, unknown> }) => {
           {/* Right Content - Featured Suppliers */}
           <div className="bg-white rounded-2xl p-8 shadow-elegant">
             <h3 className="text-xl font-display font-bold text-charcoal mb-6">
-              {c.featuredHeading}
+              {decodePlainText(c.featuredHeading)}
             </h3>
 
             <div className="space-y-4">
@@ -126,11 +127,11 @@ const SupplierFinder = ({ content }: { content?: Record<string, unknown> }) => {
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div>
-                      <h4 className="font-semibold text-charcoal">{supplier.name}</h4>
-                      <p className="text-xs text-charcoal/50">{supplier.category}</p>
+                      <h4 className="font-semibold text-charcoal">{decodePlainText(supplier.name)}</h4>
+                      <p className="text-xs text-charcoal/50">{decodePlainText(supplier.category)}</p>
                     </div>
                   </div>
-                  <p className="text-sm text-charcoal/70 mb-3">{supplier.description}</p>
+                  <p className="text-sm text-charcoal/70 mb-3">{decodePlainText(supplier.description)}</p>
                   <div className="flex items-center text-wine text-sm font-medium group-hover:translate-x-1 transition-transform">
                     View Details
                     <ChevronRight className="w-4 h-4 ml-1" />
@@ -142,7 +143,7 @@ const SupplierFinder = ({ content }: { content?: Record<string, unknown> }) => {
 
             <div className="mt-6 pt-6 border-t border-warm-gray/20">
               <Button variant="ghost" className="w-full text-wine hover:text-wine/80 hover:bg-wine/5" onClick={() => go(c.browseAllHref)}>
-                {c.browseAll}
+                {decodePlainText(c.browseAll)}
                 <ChevronRight className="w-4 h-4 ml-2" />
               </Button>
             </div>

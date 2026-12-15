@@ -2,6 +2,7 @@ import { Utensils, Wine, ChefHat, Ruler, Lightbulb, ArrowRight } from "lucide-re
 import { Button } from "@/components/ui/button";
 import { merge } from "@/pagebuilder/types";
 import { useGo } from "@/lib/navigate";
+import { decodePlainText } from "@/lib/decodePlainText";
 
 const icons = [Utensils, Wine, ChefHat];
 
@@ -51,18 +52,18 @@ const DesignServices = ({ content }: { content?: Record<string, unknown> }) => {
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <span className="text-gold font-semibold tracking-wider uppercase text-sm">
-            {c.eyebrow}
+            {decodePlainText(c.eyebrow)}
           </span>
           <h2 className="text-4xl md:text-5xl font-display font-bold text-charcoal mt-4 mb-6">
-            {c.title}
+            {decodePlainText(c.title)}
           </h2>
-          <p className="text-lg text-charcoal/70 max-w-3xl mx-auto">{c.subtitle}</p>
+          <p className="text-lg text-charcoal/70 max-w-3xl mx-auto">{decodePlainText(c.subtitle)}</p>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-8 mb-12">
           {c.services.map((service, index) => {
             const Icon = icons[index % icons.length];
-            const features = String(service.features ?? "")
+            const features = decodePlainText(String(service.features ?? ""))
               .split("\n")
               .map((f) => f.trim())
               .filter(Boolean);
@@ -79,10 +80,10 @@ const DesignServices = ({ content }: { content?: Record<string, unknown> }) => {
                   </div>
 
                   <h3 className="text-2xl font-display font-bold text-charcoal mb-4">
-                    {service.title}
+                    {decodePlainText(service.title)}
                   </h3>
 
-                  <p className="text-charcoal/70 mb-6 leading-relaxed">{service.description}</p>
+                  <p className="text-charcoal/70 mb-6 leading-relaxed">{decodePlainText(service.description)}</p>
 
                   <ul className="space-y-3 mb-8">
                     {features.map((feature, idx) => (
@@ -117,11 +118,11 @@ const DesignServices = ({ content }: { content?: Record<string, unknown> }) => {
               <Lightbulb className="w-8 h-8 text-gold" />
             </div>
             <h3 className="text-2xl md:text-3xl font-display font-bold text-white mb-4">
-              {c.bannerTitle}
+              {decodePlainText(c.bannerTitle)}
             </h3>
-            <p className="text-white/80 mb-8 max-w-2xl mx-auto">{c.bannerText}</p>
+            <p className="text-white/80 mb-8 max-w-2xl mx-auto">{decodePlainText(c.bannerText)}</p>
             <Button size="lg" className="bg-gold text-charcoal hover:bg-gold/90 font-semibold" onClick={() => go(c.bannerHref)}>
-              {c.bannerCta}
+              {decodePlainText(c.bannerCta)}
             </Button>
           </div>
         </div>

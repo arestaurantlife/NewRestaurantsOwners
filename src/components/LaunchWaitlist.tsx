@@ -60,12 +60,11 @@ export default function LaunchWaitlist() {
               <span className="mt-1 block text-xs text-primary-foreground/60">An exclusive first-month offer</span>
             </span>
           </span>
-          <span className="hidden rounded-full border border-gold/30 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-gold sm:block"></span>
         </span>
 
         <span className="flex flex-col gap-5 pt-5 sm:flex-row sm:items-end sm:justify-between">
           <span className="max-w-md">
-            <span className="mt-2 block font-display text-2xl leading-snug text-primary-foreground">Join for 30% off your first month of  Starter or Professional Plans.</span>
+            <span className="mt-2 block font-display text-2xl leading-snug text-primary-foreground">Join for 30% off your first month of Starter or Professional Plans.</span>
           </span>
           <span className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-gold/60 bg-gold px-5 py-2.5 text-sm font-semibold text-charcoal shadow-gold transition-all duration-300 group-hover:bg-gold-light group-focus-visible:bg-gold-light">
             Get your exclusive code here
@@ -84,7 +83,7 @@ export default function LaunchWaitlist() {
         </div> : <>
           <div className="flex items-center gap-2 text-primary text-xs uppercase font-semibold"><Mail className="w-4 h-4" /> NRO · Exclusive Code</div>
           <DialogTitle className="font-display text-3xl leading-tight text-foreground">Your next chapter starts here.</DialogTitle>
-          <DialogDescription className="leading-relaxed">New Restaurants Owners . Join for 30% off your first month of Starter or Professional Plan. The discount applies to your first month only.</DialogDescription>
+          <DialogDescription className="leading-relaxed">New Restaurants Owners. Join for 30% off your first month of Starter or Professional Plans. The discount applies to your first month only.</DialogDescription>
           <form onSubmit={submit} className="space-y-4 mt-2" noValidate>
             <div className="space-y-2"><Label htmlFor="waitlist-name">Your name</Label><Input id="waitlist-name" autoComplete="name" required maxLength={100} value={name} onChange={e => setName(e.target.value)} /></div>
             <div className="space-y-2"><Label htmlFor="waitlist-email">Email address</Label><Input id="waitlist-email" type="email" autoComplete="email" required maxLength={255} value={email} onChange={e => setEmail(e.target.value)} /></div>
