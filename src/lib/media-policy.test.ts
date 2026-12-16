@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { qualifies, paidBook, visible, featureEligible, deliveryLink, safePath, boundedRange } from "../../supabase/functions/_shared/media-policy";
+import { qualifies, paidBook, visible, featureEligible, deliveryLink, contentPlayback, safePath, boundedRange } from "../../supabase/functions/_shared/media-policy";
 const TIERS = { prod_starter_month: "starter", prod_starter_year: "starter", prod_pro: "professional", prod_ent: "enterprise" };
 const subscription = (status: string, product = "prod_starter_month") => ({ status, items: { data: [{ price: { product } }] } });
 test("active Starter can access Starter lessons", () => assert.equal(qualifies([subscription("active")], "starter", true, TIERS), true));
@@ -23,6 +23,15 @@ test("the bundle does not grant unrelated books", () => assert.equal(paidBook([{
 test("delivery links contain resource identity rather than storage credentials", () => {
   assert.equal(deliveryLink("content", "slug", "lesson-one"), "/__nro_media?kind=content&slug=lesson-one");
   assert.equal(new URL(deliveryLink("ebook", "id", "book-1", true), "https://example.com").searchParams.get("download"), "1");
+});
+test("members-only external links are never disclosed for later reuse", () => {
+  assert.deepEqual(contentPlayback({ slug: "lesson-one", storage_path: null, media_url: "https://youtu.be/private-lesson", access: "subscriber" }), { url: null, type: null });
+});
+test("free lessons can still use external embeds", () => {
+  assert.deepEqual(contentPlayback({ slug: "welcome", storage_path: null, media_url: "https://youtu.be/welcome", access: "free" }), { url: "https://youtu.be/welcome", type: "embed" });
+});
+test("members-only uploaded media uses access-checked delivery", () => {
+  assert.deepEqual(contentPlayback({ slug: "lesson-one", storage_path: "media/lesson.mp4", media_url: null, access: "subscriber" }), { url: "/__nro_media?kind=content&slug=lesson-one", type: "file" });
 });
 test("storage traversal is rejected", () => { assert.equal(safePath("../private.pdf"), false); assert.equal(safePath("folder/book.pdf"), true); });
 test("video buffering is bounded to one megabyte per request", () => assert.equal(boundedRange("bytes=0-", "lesson.mp4"), "bytes=0-1048575"));

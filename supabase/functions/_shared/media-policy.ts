@@ -17,6 +17,12 @@ export function deliveryLink(kind: string, key: string, value: string, download 
   if (download) params.set("download", "1");
   return `/__nro_media?${params}`;
 }
+/** Members-only media must pass the live access check on every playback request. */
+export function contentPlayback(item: { slug: string; storage_path: string | null; media_url: string | null; access: string }): { url: string | null; type: "embed" | "file" | null } {
+  if (item.storage_path) return { url: deliveryLink("content", "slug", item.slug), type: "file" };
+  if (item.access === "free" && item.media_url) return { url: item.media_url, type: "embed" };
+  return { url: null, type: null };
+}
 export function safePath(path: string) {
   return path.length > 0 && path.length < 1500 && !path.split("/").some(p => !p || p === "." || p === "..") && !/[\x00-\x1f\\]/.test(path);
 }

@@ -1,7 +1,7 @@
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { logAccess } from "../_shared/audit.ts";
-import { deliveryLink, qualifies } from "../_shared/media-policy.ts";
+import { contentPlayback, deliveryLink, qualifies } from "../_shared/media-policy.ts";
 import { productTiers } from "../_shared/prices.ts";
 
 const corsHeaders = {
@@ -82,15 +82,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    let url: string | null = null;
-    let type: "embed" | "file" | null = null;
-    if (item.storage_path) {
-      url = deliveryLink("content", "slug", item.slug);
-      type = "file";
-    } else if (item.media_url) {
-      url = item.media_url;
-      type = "embed";
-    }
+    const { url, type } = contentPlayback(item);
     if (user && url) {
       await logAccess(admin, req, { user_id: user.id, email: user.email, content_id: `content:${item.id}`, content_title: item.title, content_type: item.kind === "podcast" ? "podcast" : "video", action: "view" });
     }

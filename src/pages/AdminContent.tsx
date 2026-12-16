@@ -98,7 +98,7 @@ const AdminContent = () => {
     const row = {
       slug, kind: draft.kind, parent_id: draft.kind === "lesson" ? draft.parent_id : null, title,
       description: draft.description?.trim() || null, thumbnail: draft.thumbnail?.trim() || null,
-      media_url: draft.storage_path ? null : draft.media_url?.trim() || null, storage_path: draft.storage_path || null,
+      media_url: draft.access === "subscriber" || draft.storage_path ? null : draft.media_url?.trim() || null, storage_path: draft.storage_path || null,
       duration: draft.duration?.trim() || null, access: draft.access, min_tier: draft.min_tier,
       published: draft.published, sort_order: draft.sort_order,
     };
@@ -170,7 +170,7 @@ const AdminContent = () => {
         <div className="flex flex-wrap gap-1.5 mt-1">
           <Badge variant="outline">{KIND_LABEL[item.kind]}</Badge>
           <Badge variant={item.access === "free" ? "default" : "secondary"}>{item.access === "free" ? "Free" : `${TIER_LABEL[item.min_tier]}+`}</Badge>
-          {!item.storage_path && !item.media_url && item.kind !== "course" && <Badge variant="destructive">No media</Badge>}
+          {!item.storage_path && !(item.access === "free" && item.media_url) && item.kind !== "course" && <Badge variant="destructive">No media</Badge>}
         </div>
       </div>
       <div className="flex items-center gap-2">
@@ -289,8 +289,10 @@ const AdminContent = () => {
                       <span className="truncate text-muted-foreground">{draft.storage_path.split("/").pop()}</span>
                       <Button variant="ghost" size="sm" onClick={() => set("storage_path", null)}>Remove</Button>
                     </div>
-                  ) : (
+                  ) : draft.access === "free" ? (
                     <Input value={draft.media_url ?? ""} onChange={(e) => set("media_url", e.target.value)} placeholder="YouTube or Vimeo link" />
+                  ) : (
+                    <p className="text-xs text-muted-foreground">Upload video or audio for members-only content. External links are available for free content only.</p>
                   )}
                   <Button variant="outline" size="sm" asChild disabled={uploading === "video"}>
                     <label className="cursor-pointer">

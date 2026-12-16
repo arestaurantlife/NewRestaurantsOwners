@@ -77,21 +77,8 @@ Deno.serve(async req => {
         if (!ownSignup) return json({ error: 'Could not save your signup. Please try again.' }, 500)
         return (await deliverCode(ownSignup)) ? json({ ok: true }) : codeUnavailable()
       }
-      // Anyone else: a signup whose code was never emailed gets it once, at its own
-      // address. The atomic claim makes that one email ever; nothing about the row
-      // reaches the caller, and the work runs after the identical response is sent.
-      const { data: claimed } = await admin.from('waitlist_submissions').update({ promo_code_sent_at: new Date().toISOString() })
-        .eq('email', email).is('promo_code_sent_at', null).select('id,name,promo_code')
-      const pending = (claimed as Signup[] | null)?.[0]
-      if (pending) {
-        const work = deliverCode(pending).then(async sent => {
-          // Release the claim so a later submission can try again.
-          if (!sent) await admin.from('waitlist_submissions').update({ promo_code_sent_at: null }).eq('id', pending.id)
-        }).catch(() => console.error('Exclusive Code delivery for an earlier signup failed.'))
-        const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime
-        if (runtime?.waitUntil) runtime.waitUntil(work)
-        else await work
-      }
+      // Unverified duplicates never read, update or email an existing signup.
+      // Earlier members use the verified-owner branch above to receive their code.
       return json({ ok: true })
     }
     if (!row) return json({ error: 'Could not save your signup. Please try again.' }, 500)
