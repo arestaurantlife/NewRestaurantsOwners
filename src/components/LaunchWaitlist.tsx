@@ -34,7 +34,7 @@ export default function LaunchWaitlist() {
       const { data, error: failure } = await supabase.functions.invoke("submit-waitlist", { body: parsed.data });
       if (failure || !data?.ok) throw new Error("Signup failed");
       setSent(true); setName(""); setEmail("");
-    } catch { setError("We couldn’t send your code. Please try again shortly."); }
+    } catch { setError("We couldn’t send your confirmation email. Please try again shortly."); }
     finally { setSending(false); }
   };
 
@@ -77,8 +77,8 @@ export default function LaunchWaitlist() {
       <DialogContent className="w-[calc(100%-2rem)] max-w-lg max-h-[90dvh] overflow-y-auto rounded-lg border-gold/30 p-6 sm:p-8">
         {sent ? <div className="py-8 text-center space-y-4" role="status">
           <CheckCircle2 className="w-12 h-12 text-primary mx-auto" />
-          <DialogTitle className="font-display text-3xl">You’re registered.</DialogTitle>
-          <DialogDescription>Thank you for your request. If this is a new signup, check your email for your Exclusive Code. If you signed up earlier and still need your code, sign in with the same email address and submit this form again. The code gives you 30% off your first month of the Starter or Professional monthly plan.</DialogDescription>
+          <DialogTitle className="font-display text-3xl">Check your email.</DialogTitle>
+          <DialogDescription>Thank you for your request. If this is a new signup, we sent you a link to confirm your email address; once you confirm, your Exclusive Code arrives by email. If you signed up earlier and still need your code, sign in with the same email address and submit this form again. The code gives you 30% off your first month of the Starter or Professional monthly plan.</DialogDescription>
           <Button variant="outline" onClick={() => setOpen(false)}>Back to NRO</Button>
         </div> : <>
           <div className="flex items-center gap-2 text-primary text-xs uppercase font-semibold"><Mail className="w-4 h-4" /> NRO · Exclusive Code</div>

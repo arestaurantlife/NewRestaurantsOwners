@@ -5,6 +5,7 @@ import { template as paymentFailed } from './payment-failed.tsx'
 import { template as waitlistNotification } from './waitlist-notification.tsx'
 import { template as checklistNotification } from './checklist-notification.tsx'
 import { template as exclusiveCode } from './exclusive-code.tsx'
+import { template as confirmExclusiveCode } from './confirm-exclusive-code.tsx'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -22,4 +23,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'waitlist-notification': waitlistNotification,
   'checklist-notification': checklistNotification,
   'exclusive-code': exclusiveCode,
+  'confirm-exclusive-code': confirmExclusiveCode,
 }
