@@ -5,7 +5,7 @@ import { SITE } from "@/lib/siteConfig";
 import SocialLinks from "@/components/SocialLinks";
 const Footer = forwardRef<HTMLElement>((props, ref) => {
   const footerLinks = {
-    product: [{ label: "Features", href: "/#features" }, { label: "Pricing", href: "/#pricing" }, { label: "Scenarios", href: "/#testimonials" }, { label: "FAQ", href: "/#faq" }],
+    product: [{ label: "Features", href: "/#features" }, { label: "Pricing", href: "/#pricing" }, { label: "Scenarios", href: "/#testimonials" }, { label: "FAQ", href: "/#faq" }, { label: "Free Checklist", href: "/free-checklist" }],
     company: [{ label: "About Us", href: "/about" }, { label: "Contact Us", href: "/contact" }],
     legal: [{ label: "Privacy Policy", href: "/privacy" }, { label: "Terms of Service", href: "/terms" }, { label: "Refund Policy", href: "/refunds" }]
   };

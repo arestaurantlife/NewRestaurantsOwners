@@ -146,6 +146,9 @@ const PrimeCostCalculator = ({ pricingHref = "#pricing" }: { pricingHref?: strin
             </Button>
           </div>
         </div>
+        <p className="mt-5 text-sm">
+          <Link to="/free-checklist" className="text-primary hover:underline">Not sure where your break-even point is? Get the free Break-Even Checklist →</Link>
+        </p>
         <p className="mt-5 max-w-4xl text-xs leading-relaxed text-muted-foreground">Prime cost = food &amp; beverage cost + total labor cost. The 58% target is an illustrative planning assumption, not a universal benchmark. Your concept, service model, and market may require a different target. Estimates are not net profit or guaranteed savings; rent, utilities, debt, and other operating expenses are not included. Your entries stay in this calculator and are not saved.</p>
       </div>
     </section>
