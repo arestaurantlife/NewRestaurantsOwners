@@ -208,6 +208,10 @@ const Pricing = ({ content }: { content?: Record<string, unknown> }) => {
                       <Check className="w-5 h-5 mt-0.5 text-gold flex-shrink-0" />
                       <span className="text-sm text-foreground">2 Ebooks from the library</span>
                     </li>}
+                  {key === "professional" && <li className="flex items-start gap-3">
+                      <Check className="w-5 h-5 mt-0.5 text-gold flex-shrink-0" />
+                      <span className={`text-sm ${popular ? "text-primary-foreground/90" : "text-foreground"}`}>Access to the entire library</span>
+                    </li>}
                 </ul>
 
                 {key === "enterprise" ? <Button size="lg" className="w-full mt-auto" onClick={() => navigate("/contact")}>
