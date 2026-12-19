@@ -30,7 +30,7 @@ export const pricingDefaults = {
       price: "47",
       period: "month",
       features:
-        "Financial Operations Guide\nBasic Cost Calculators\n10+ Essential Forms\nEmail Support\nMonthly Webinars",
+        "Financial Operations Guide\nBasic Cost Calculators\n16+ Essential Forms\nEmail Support\nMonthly Webinars",
       popular: "no",
     },
     {
