@@ -1,6 +1,7 @@
 // One-click cancellation: sets cancel_at_period_end on the caller's active or trialing subscription.
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { cancelAtPeriodEnd } from "./cancel.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -26,9 +27,7 @@ Deno.serve(async (req) => {
     const sub = subs.data.find((s) => s.status === "active" || s.status === "trialing");
     if (!sub) return json({ error: "No active subscription found" }, 404);
 
-    const updated = sub.cancel_at_period_end
-      ? sub
-      : await stripe.subscriptions.update(sub.id, { cancel_at_period_end: true });
+    const updated = await cancelAtPeriodEnd(stripe, sub);
     const endTs = updated.status === "trialing" && updated.trial_end ? updated.trial_end : updated.current_period_end;
     return json({ ok: true, access_until: new Date(endTs * 1000).toISOString() });
   } catch (e) {
