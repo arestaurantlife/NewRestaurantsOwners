@@ -39,7 +39,7 @@ export default function ConfirmCode() {
           <Button asChild><Link to="/#pricing">Choose your plan</Link></Button>
         </div> : state === "invalid" ? <div role="alert" className="space-y-4">
           <h1 className="font-display text-4xl font-bold text-primary">This link is no longer valid.</h1>
-          <p className="leading-relaxed text-muted-foreground">The confirmation link is incomplete or has expired. If you already signed up, sign in with the same email address and request your code again from the homepage.</p>
+          <p className="leading-relaxed text-muted-foreground">The confirmation link is incomplete or has expired. Submit the offer form again with the same email address to get a new confirmation email. No account is needed. We send at most one per hour.</p>
           <Button asChild variant="outline"><Link to="/#waitlist">Back to the offer</Link></Button>
         </div> : <div className="space-y-4">
           <Mail className="mx-auto h-12 w-12 text-primary" aria-hidden="true" />

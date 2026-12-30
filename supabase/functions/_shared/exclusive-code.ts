@@ -35,6 +35,23 @@ async function stripe(fetchFn: Fetch, key: string, method: 'GET' | 'POST', path:
   return body
 }
 
+/**
+ * Whether a stored promotion code can still be sent: it exists in the account of the current key,
+ * is active and belongs to the shared coupon. Throws when Stripe cannot answer, so that callers
+ * never treat an unchecked code as good or as replaceable.
+ */
+export async function isExclusiveCodeUsable(key: string, promotionCodeId: string, fetchFn: Fetch = fetch): Promise<boolean> {
+  const res = await fetchFn(`https://api.stripe.com/v1/promotion_codes/${encodeURIComponent(promotionCodeId)}`, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${key}`, 'Stripe-Version': STRIPE_VERSION },
+  })
+  const body = await res.json()
+  // A code created in test mode, or in another account, does not exist for this key.
+  if (res.status === 404 && body?.error?.code === 'resource_missing') return false
+  if (!res.ok) throw new Error(`Stripe promotion code check failed: ${body?.error?.code || res.status}`)
+  return body.active === true && body.coupon?.id === EXCLUSIVE_COUPON_ID
+}
+
 export async function issueExclusiveCode(
   key: string,
   signup: { id: string; email: string; name: string },
