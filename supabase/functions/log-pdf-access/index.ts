@@ -3,7 +3,8 @@
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { logAccess } from "../_shared/audit.ts";
-import { featureEligible } from "../_shared/media-policy.ts";
+import { pdfEligible } from "../_shared/media-policy.ts";
+import { productTiers } from "../_shared/prices.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -33,7 +34,7 @@ Deno.serve(async (req) => {
     if (typeof id !== "string" || id.length > 64 || (action !== "view" && action !== "download")) {
       return json({ error: "Invalid request" }, 400);
     }
-    const { data: row } = await admin.from("feature_pdfs").select("id, feature_slug, title, tags").eq("id", id).maybeSingle();
+    const { data: row } = await admin.from("feature_pdfs").select("id, feature_slug, title, tags, access_level").eq("id", id).maybeSingle();
     if (!row) return json({ error: "Not found" }, 404);
 
     const { data: roleRow } = await admin.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
@@ -43,7 +44,7 @@ Deno.serve(async (req) => {
       const customers = await stripe.customers.list({ email: user.email, limit: 1 });
       if (customers.data.length) {
         const subs = await stripe.subscriptions.list({ customer: customers.data[0].id, status: "all", limit: 100 });
-        allowed = featureEligible(subs.data);
+        allowed = pdfEligible(subs.data, row.access_level, await productTiers());
       }
     }
     if (!allowed) return json({ error: "Not allowed" }, 403);

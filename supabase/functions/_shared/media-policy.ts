@@ -12,6 +12,13 @@ export function paidBook(sessions: { mode: string | null; payment_status: string
 }
 export const visible = (published: boolean, admin: boolean) => published || admin;
 export const featureEligible = (subs: Subscription[]) => subs.some(s => s.status === "active" || s.status === "trialing");
+export function pdfRequiredTier(accessLevel?: string | null): "starter" | "professional" {
+  return accessLevel === "professional" ? "professional" : "starter";
+}
+export function pdfEligible(subs: Subscription[], accessLevel: string | null | undefined, productTiers: Record<string, string>): boolean {
+  if (pdfRequiredTier(accessLevel) === "professional") return qualifies(subs, "professional", true, productTiers);
+  return featureEligible(subs);
+}
 export function deliveryLink(kind: string, key: string, value: string, download = false) {
   const params = new URLSearchParams({ kind, [key]: value });
   if (download) params.set("download", "1");

@@ -1,6 +1,7 @@
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
-import { deliveryLink, featureEligible } from "../_shared/media-policy.ts";
+import { deliveryLink, featureEligible, pdfEligible, pdfRequiredTier, type Subscription } from "../_shared/media-policy.ts";
+import { productTiers } from "../_shared/prices.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -34,26 +35,30 @@ Deno.serve(async (req) => {
 
     const { data: roleRow } = await admin
       .from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
-    let allowed = !!roleRow;
+    const isAdmin = !!roleRow;
+    let subs: Subscription[] = [];
 
-    if (!allowed) {
+    if (!isAdmin) {
       const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { apiVersion: "2023-10-16" });
       const customers = await stripe.customers.list({ email: user.email, limit: 1 });
       if (customers.data.length) {
-        const subs = await stripe.subscriptions.list({ customer: customers.data[0].id, status: "all", limit: 100 });
-        allowed = featureEligible(subs.data);
+        subs = (await stripe.subscriptions.list({ customer: customers.data[0].id, status: "all", limit: 100 })).data;
       }
+      if (!featureEligible(subs)) return json({ allowed: false, reason: "subscribe" });
     }
-    if (!allowed) return json({ allowed: false, reason: "subscribe" });
+    const tiers: Record<string, string> = isAdmin ? {} : await productTiers();
 
     const { data: rows } = await admin
-      .from("feature_pdfs").select("id, feature_slug, title, description, storage_path, sort_order, tags, created_at").eq("feature_slug", featureSlug)
+      .from("feature_pdfs").select("id, feature_slug, title, description, storage_path, access_level, sort_order, tags, created_at").eq("feature_slug", featureSlug)
       .order("sort_order", { ascending: true }).order("created_at", { ascending: true });
     const urls: Record<string, string> = {};
-    await Promise.all((rows ?? []).map(async (r) => {
-      urls[r.id] = deliveryLink("pdf", "id", r.id);
-    }));
-    return json({ allowed: true, urls, rows: rows ?? [] });
+    const responseRows = (rows ?? []).map((r) => {
+      const required_plan = pdfRequiredTier(r.access_level);
+      const unlocked = isAdmin || pdfEligible(subs, r.access_level, tiers);
+      if (unlocked) urls[r.id] = deliveryLink("pdf", "id", r.id);
+      return { ...r, locked: !unlocked, required_plan };
+    });
+    return json({ allowed: true, urls, rows: responseRows });
   } catch (e) {
     console.error("[GET-PDF-URLS]", e);
     return json({ error: "Could not load documents" }, 500);

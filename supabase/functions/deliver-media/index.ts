@@ -1,7 +1,7 @@
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { qualifies, paidBook, visible, featureEligible, safePath, boundedRange } from "../_shared/media-policy.ts";
+import { qualifies, paidBook, visible, pdfEligible, safePath, boundedRange } from "../_shared/media-policy.ts";
 import { productTiers } from "../_shared/prices.ts";
 
 const headers = { ...corsHeaders, "Access-Control-Allow-Headers": `${corsHeaders["Access-Control-Allow-Headers"]}, range`,
@@ -80,10 +80,10 @@ Deno.serve(async req => {
     } else if (kind === "pdf") {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return fail(400);
       if (!user) return fail(401);
-      const { data: pdf, error } = await admin.from("feature_pdfs").select("storage_path,title").eq("id", id).maybeSingle();
+      const { data: pdf, error } = await admin.from("feature_pdfs").select("storage_path,title,access_level").eq("id", id).maybeSingle();
       if (error) return fail(503);
       if (!pdf) return fail(404);
-      if (!isAdmin && !featureEligible((await subscriptions()).subs)) return fail(403);
+      if (!isAdmin && !pdfEligible((await subscriptions()).subs, pdf.access_level, await productTiers())) return fail(403);
       bucket = "feature-pdfs"; path = pdf.storage_path; title = pdf.title; downloadable = true;
     } else if (kind === "site") {
       const prefix = "media:site-media/";
