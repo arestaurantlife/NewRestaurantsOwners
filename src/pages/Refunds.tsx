@@ -7,6 +7,7 @@ const sections = [
   { id: "at-a-glance", title: "At a glance" },
   { id: "section-1", title: "1. Subscriptions and the free trial" },
   { id: "section-2", title: "2. eBooks, guides, bundles, and other digital products" },
+  { id: "pre-shift-playbook-2027", title: "Pre-Shift Playbook 2027 (one-time eBook purchase)" },
   { id: "section-3", title: "3. Staff training platform" },
   { id: "section-4", title: "4. How to request a refund" },
   { id: "section-5", title: "5. Chargebacks and payment disputes" },

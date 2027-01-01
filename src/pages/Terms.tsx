@@ -3,23 +3,24 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import terms from "@/content/terms-of-service.html?raw";
 
-const sections = [
-  "Agreement to these Terms",
-  "Eligibility and accounts",
-  "Subscriptions, free trials, and purchases",
-  "Your license to use our content",
-  "Staff training platform",
-  "Educational content, not professional advice",
-  "Community, webinars, and live sessions",
-  "Our intellectual property",
-  "Disclaimers",
-  "Limitation of liability",
-  "Indemnity",
-  "Suspension and termination",
-  "Governing law and disputes",
-  "Changes to the Services and these Terms",
-  "General terms",
-  "Contact us",
+const sections: { id: string; title: string; number?: number }[] = [
+  { id: "section-1", title: "Agreement to these Terms", number: 1 },
+  { id: "section-2", title: "Eligibility and accounts", number: 2 },
+  { id: "section-3", title: "Subscriptions, free trials, and purchases", number: 3 },
+  { id: "pre-shift-playbook-2027", title: "Pre-Shift Playbook 2027 (one-time eBook purchase)" },
+  { id: "section-4", title: "Your license to use our content", number: 4 },
+  { id: "section-5", title: "Staff training platform", number: 5 },
+  { id: "section-6", title: "Educational content, not professional advice", number: 6 },
+  { id: "section-7", title: "Community, webinars, and live sessions", number: 7 },
+  { id: "section-8", title: "Our intellectual property", number: 8 },
+  { id: "section-9", title: "Disclaimers", number: 9 },
+  { id: "section-10", title: "Limitation of liability", number: 10 },
+  { id: "section-11", title: "Indemnity", number: 11 },
+  { id: "section-12", title: "Suspension and termination", number: 12 },
+  { id: "section-13", title: "Governing law and disputes", number: 13 },
+  { id: "section-14", title: "Changes to the Services and these Terms", number: 14 },
+  { id: "section-15", title: "General terms", number: 15 },
+  { id: "section-16", title: "Contact us", number: 16 },
 ];
 
 export default function Terms() {
@@ -39,8 +40,8 @@ export default function Terms() {
         <nav aria-label="Terms of Service table of contents" className="border-y border-border py-5 mb-8">
           <h2 className="font-display font-semibold text-lg mb-3">Table of contents</h2>
           <ol className="list-decimal pl-5 space-y-1 text-sm leading-relaxed">
-            {sections.map((title, index) => (
-              <li key={title}><a href={`#section-${index + 1}`} className="text-primary underline underline-offset-2 hover:text-foreground">{title}</a></li>
+            {sections.map(({ id, title, number }) => (
+              <li key={id} value={number} className={number === undefined ? "list-none" : undefined}><a href={`#${id}`} className="text-primary underline underline-offset-2 hover:text-foreground">{title}</a></li>
             ))}
           </ol>
         </nav>
