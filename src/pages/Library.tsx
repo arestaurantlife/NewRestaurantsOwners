@@ -125,7 +125,7 @@ const EbookCard = ({ book, cover, isAdmin, onEdit, onUploaded }: { book: Ebook; 
             Download (members)
           </Button>
           {inBundle ? (
-            <p className="text-center text-xs text-muted-foreground">Included in the 3-eBook combo — $29.99</p>
+            <p className="text-center text-xs text-muted-foreground">Included in the 3-eBook combo — $39.99</p>
           ) : price ? (
             <>
             <TermsConsent checked={agreed} onChange={setAgreed} className="text-foreground" />
@@ -282,7 +282,7 @@ const Library = () => {
           <span className="inline-block px-4 py-2 rounded-full bg-gold/10 text-gold font-medium text-sm mb-4">Library</span>
           <h1 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-4">eBook Library</h1>
           <p className="text-lg text-muted-foreground">
-            Paid members on any plan, starting with Starter, can read and download the whole library once their free trial ends. Not a member? Get the 3-eBook combo for $29.99, or{" "}
+            Paid members on any plan, starting with Starter, can read and download the whole library once their free trial ends. Not a member? Get the 3-eBook combo for $39.99, or{" "}
             <Link to="/#pricing" className="text-primary underline">see our plans</Link>.
           </p>
           {isAdmin && (
@@ -293,7 +293,7 @@ const Library = () => {
         </div>
         <div className="max-w-3xl mx-auto mb-12 rounded-2xl border border-gold/30 bg-gold/5 p-6 flex flex-col md:flex-row items-center gap-4 justify-between">
           <div className="text-center md:text-left">
-            <p className="font-display text-xl font-bold text-foreground">3-eBook Combo — $29.99</p>
+            <p className="font-display text-xl font-bold text-foreground">3-eBook Combo — $39.99</p>
             <p className="text-sm text-muted-foreground">The Psychology of Restaurant Theft, Service Vs Hospitality and The Science of Restaurant Budget.</p>
           </div>
           <div className="shrink-0 md:max-w-[220px] space-y-2 text-center">

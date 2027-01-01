@@ -17,7 +17,7 @@ const ALLOWED_ORIGINS = new Set([
   "http://localhost:8080",
 ]);
 const BUNDLE_KEY = "core-3";
-const BUNDLE_PRICE_CENTS = 2999;
+const BUNDLE_PRICE_CENTS = 3999;
 const BUNDLE_SLUGS = ["psychology-of-restaurant-theft", "service-vs-hospitality", "science-of-restaurant-budget"];
 
 Deno.serve(async (req) => {
