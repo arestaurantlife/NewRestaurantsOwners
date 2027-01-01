@@ -136,9 +136,12 @@ const Dashboard = () => {
             Access all your restaurant resources and tools in one place.
           </p>
           {isAdmin && (
-            <div className="mt-4 flex gap-2">
+            <div className="mt-4 flex flex-wrap gap-2">
               <Button variant="outline" size="sm" asChild>
                 <Link to="/admin/content">Manage Content</Link>
+              </Button>
+              <Button variant="outline" size="sm" asChild>
+                <Link to="/admin/plan-access">Plan Access</Link>
               </Button>
               <Button variant="outline" size="sm" asChild>
                 <Link to="/admin/refund-check">Refund check</Link>

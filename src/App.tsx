@@ -15,6 +15,7 @@ import ResetPassword from "./pages/ResetPassword";
 import Learn from "./pages/Learn";
 import LearnItem from "./pages/LearnItem";
 import AdminContent from "./pages/AdminContent";
+import AdminPlanAccess from "./pages/AdminPlanAccess";
 import AdminRefundCheck from "./pages/AdminRefundCheck";
 import AdminWaitlist from "./pages/AdminWaitlist";
 import FreeChecklist from "./pages/FreeChecklist";
@@ -58,6 +59,7 @@ const App = () => (
                 <Route path="/learn" element={<Learn />} />
                 <Route path="/learn/:slug" element={<LearnItem />} />
                 <Route path="/admin/content" element={<AdminContent />} />
+                <Route path="/admin/plan-access" element={<AdminPlanAccess />} />
                 <Route path="/admin/refund-check" element={<AdminRefundCheck />} />
                 <Route path="/admin/waitlist" element={<AdminWaitlist />} />
                 <Route path="/admin/checklist" element={<AdminChecklist />} />
