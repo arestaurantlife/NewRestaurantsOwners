@@ -52,6 +52,7 @@ const EbookCard = ({ book, cover, isAdmin, onEdit, onUploaded }: { book: Ebook; 
   const [locked, setLocked] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const inBundle = BUNDLE_SLUGS.includes(book.slug);
+  const isPreShiftPlaybook2027 = book.title.toLowerCase().includes("pre-shift playbook 2027") || book.slug.toLowerCase().includes("pre-shift-playbook-2027");
 
   const uploadFile = async (f: File | undefined) => {
     if (!f) return;
@@ -135,6 +136,7 @@ const EbookCard = ({ book, cover, isAdmin, onEdit, onUploaded }: { book: Ebook; 
             <PrivacyNotice purchasing />
             </>
           ) : null}
+          {isPreShiftPlaybook2027 && <a href="https://pre-shift-playbook2027.lovable.app" target="_blank" rel="noopener noreferrer" className="block text-center text-sm text-primary underline">Buy it on its own for $29.99</a>}
           {isAdmin && (
             <label className="block">
               <input type="file" accept="application/pdf,.epub" className="hidden" onChange={(e) => uploadFile(e.target.files?.[0])} disabled={!!busy} />

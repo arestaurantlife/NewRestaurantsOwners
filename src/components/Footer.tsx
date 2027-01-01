@@ -37,6 +37,7 @@ const Footer = forwardRef<HTMLElement>((props, ref) => {
                     {link.label}
                   </Link>
                 </li>)}
+              <li className="text-center"><a href="https://pre-shift-playbook2027.lovable.app" target="_blank" rel="noopener noreferrer" className="text-primary-foreground/70 hover:text-gold transition-colors">Pre-Shift Playbook 2027</a></li>
             </ul>
           </div>
 
