@@ -30,7 +30,7 @@ export const testimonialsDefaults = {
     {
       title: "Forms",
       body: "You need a checklist, a log, or a sheet, and you need it before tomorrow's shift. Possible outcome: you stop building forms from scratch at midnight and start using ones built by an operator.",
-      tool: "10+ forms in Starter · 50+ in Professional",
+      tool: "10+ forms in Starter · 30+ in Professional",
     },
     {
       title: "Return on the membership",

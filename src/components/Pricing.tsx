@@ -30,7 +30,7 @@ export const pricingDefaults = {
       price: "47",
       period: "month",
       features:
-        "Financial Operations Guide\nBasic Cost Calculators\n16+ Essential Forms\nEmail Support\nMonthly Webinars",
+        "Financial Operations Guide\nBasic Cost Calculators\n10+ Essential Forms\nEmail Support\nMonthly Webinars",
       popular: "no",
     },
     {
@@ -39,7 +39,7 @@ export const pricingDefaults = {
       price: "97",
       period: "month",
       features:
-        "Everything in Starter\nComplete Training Library\nLabor & Food Cost Systems\n50+ Operational Forms\nPrivate Community Access\nWeekly Live Q&A Sessions\nPriority Email Support",
+        "Everything in Starter\nComplete Training Library\nLabor & Food Cost Systems\n30+ Operational Forms\nPrivate Community Access\nWeekly Live Q&A Sessions\nPriority Email Support",
       popular: "yes",
     },
     {
