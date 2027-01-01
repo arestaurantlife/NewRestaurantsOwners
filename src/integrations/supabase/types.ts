@@ -245,6 +245,7 @@ export type Database = {
       }
       feature_pdfs: {
         Row: {
+          access_level: string
           created_at: string
           created_by: string | null
           description: string | null
@@ -258,6 +259,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          access_level?: string
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -270,6 +272,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          access_level?: string
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -430,6 +433,62 @@ export type Database = {
           slug?: string
           sort_order?: number
           title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      plan_access_changes: {
+        Row: {
+          admin_id: string
+          changed_at: string
+          id: string
+          item_id: string
+          item_label: string | null
+          item_type: string
+          new_level: string
+          old_level: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_id: string
+          changed_at?: string
+          id?: string
+          item_id: string
+          item_label?: string | null
+          item_type: string
+          new_level: string
+          old_level: string
+        }
+        Update: {
+          admin_id?: string
+          changed_at?: string
+          id?: string
+          item_id?: string
+          item_label?: string | null
+          item_type?: string
+          new_level?: string
+          old_level?: string
+        }
+        Relationships: []
+      }
+      plan_access_sections: {
+        Row: {
+          default_level: string
+          label: string
+          section_key: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          default_level?: string
+          label: string
+          section_key: string
+          updated_at?: string
+        }
+        Update: {
+          default_level?: string
+          label?: string
+          section_key?: string
           updated_at?: string
         }
         Relationships: []

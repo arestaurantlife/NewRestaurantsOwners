@@ -64,6 +64,13 @@
       "when": 1797284939281,
       "tag": "0008_exclusive_code_on_signups",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798835563867,
+      "tag": "0009_add_plan_access_controls",
+      "breakpoints": true
     }
   ]
 }
