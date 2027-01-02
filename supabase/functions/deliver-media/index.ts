@@ -76,7 +76,13 @@ Deno.serve(async req => {
         const access = await subscriptions();
         if (!qualifies(access.subs, book.min_tier, false, await productTiers()) && !paidBook(await access.sessions(), book)) return fail(403);
       }
-      bucket = "ebooks"; path = kind === "cover" ? book.cover_path : book.storage_path; title = book.title; downloadable = kind === "ebook";
+      bucket = "ebooks"; path = book.cover_path; title = book.title; downloadable = kind === "ebook";
+      if (kind === "ebook") {
+        // The real file location is kept out of the publicly readable ebooks table.
+        const { data: file, error: fileError } = await admin.from("ebook_files").select("storage_path").eq("ebook_id", book.id).maybeSingle();
+        if (fileError) return fail(503);
+        path = file?.storage_path ?? "";
+      }
     } else if (kind === "pdf") {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return fail(400);
       if (!user) return fail(401);

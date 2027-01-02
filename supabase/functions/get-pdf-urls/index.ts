@@ -1,6 +1,6 @@
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
-import { deliveryLink, featureEligible, pdfEligible, pdfRequiredTier, type Subscription } from "../_shared/media-policy.ts";
+import { deliveryLink, featureEligible, pdfEligible, pdfListRow, type Subscription } from "../_shared/media-policy.ts";
 import { productTiers } from "../_shared/prices.ts";
 
 const corsHeaders = {
@@ -53,10 +53,9 @@ Deno.serve(async (req) => {
       .order("sort_order", { ascending: true }).order("created_at", { ascending: true });
     const urls: Record<string, string> = {};
     const responseRows = (rows ?? []).map((r) => {
-      const required_plan = pdfRequiredTier(r.access_level);
       const unlocked = isAdmin || pdfEligible(subs, r.access_level, tiers);
       if (unlocked) urls[r.id] = deliveryLink("pdf", "id", r.id);
-      return { ...r, locked: !unlocked, required_plan };
+      return pdfListRow(r, isAdmin, unlocked);
     });
     return json({ allowed: true, urls, rows: responseRows });
   } catch (e) {

@@ -194,6 +194,30 @@ export type Database = {
           },
         ]
       }
+      ebook_files: {
+        Row: {
+          ebook_id: string
+          storage_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          ebook_id: string
+          storage_path: string
+        }
+        Update: {
+          ebook_id?: string
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ebook_files_ebook_id_fkey"
+            columns: ["ebook_id"]
+            isOneToOne: true
+            referencedRelation: "ebooks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ebooks: {
         Row: {
           cover_path: string | null

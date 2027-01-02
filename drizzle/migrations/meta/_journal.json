@@ -71,6 +71,20 @@
       "when": 1798835563867,
       "tag": "0009_add_plan_access_controls",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798918694940,
+      "tag": "0010_lock_down_plan_settings_emails_ebook_files",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798918712698,
+      "tag": "0011_hide_ebook_file_paths",
+      "breakpoints": true
     }
   ]
 }

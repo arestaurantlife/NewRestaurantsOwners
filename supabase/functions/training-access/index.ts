@@ -97,11 +97,18 @@ serve(async (req) => {
     if (existing.status === "redeemed") {
       return json({ error: "Code already redeemed. Contact support to move it." }, 409);
     }
-    const { error: revErr } = await supabase
+    // Revoke only if still unused: a redemption may have landed since the read above.
+    const { data: revoked, error: revErr } = await supabase
       .from("training_access_codes")
       .update({ status: "revoked" })
-      .eq("id", existing.id);
+      .eq("id", existing.id)
+      .eq("status", "issued")
+      .select("id")
+      .maybeSingle();
     if (revErr) throw revErr;
+    if (!revoked) {
+      return json({ error: "This code just changed. Refresh the page and try again." }, 409);
+    }
     const code = makeCode();
     const { error: insErr } = await supabase
       .from("training_access_codes")

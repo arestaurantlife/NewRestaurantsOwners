@@ -19,6 +19,11 @@ export function pdfEligible(subs: Subscription[], accessLevel: string | null | u
   if (pdfRequiredTier(accessLevel) === "professional") return qualifies(subs, "professional", true, productTiers);
   return featureEligible(subs);
 }
+/** A document as listed to a viewer. Only admins receive the private file location. */
+export function pdfListRow<T extends { storage_path: string; access_level?: string | null }>(row: T, isAdmin: boolean, unlocked: boolean) {
+  const { storage_path, ...shared } = row;
+  return { ...shared, ...(isAdmin ? { storage_path } : {}), locked: !unlocked, required_plan: pdfRequiredTier(row.access_level) };
+}
 export function deliveryLink(kind: string, key: string, value: string, download = false) {
   const params = new URLSearchParams({ kind, [key]: value });
   if (download) params.set("download", "1");

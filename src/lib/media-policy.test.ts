@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { qualifies, paidBook, visible, featureEligible, deliveryLink, contentPlayback, safePath, boundedRange } from "../../supabase/functions/_shared/media-policy";
+import { qualifies, paidBook, visible, featureEligible, deliveryLink, contentPlayback, safePath, boundedRange, pdfListRow } from "../../supabase/functions/_shared/media-policy";
 const TIERS = { prod_starter_month: "starter", prod_starter_year: "starter", prod_pro: "professional", prod_ent: "enterprise" };
 const subscription = (status: string, product = "prod_starter_month") => ({ status, items: { data: [{ price: { product } }] } });
 test("active Starter can access Starter lessons", () => assert.equal(qualifies([subscription("active")], "starter", true, TIERS), true));
@@ -40,3 +40,9 @@ test("short ranges and PDF ranges are not expanded or truncated", () => {
   assert.equal(boundedRange("bytes=0-31", "lesson.mp4"), "bytes=0-31");
   assert.equal(boundedRange("bytes=0-", "guide.pdf"), "bytes=0-");
 });
+const pdfRow = { id: "pdf-1", title: "Cost sheet", storage_path: "food-cost-control/sheet.pdf", access_level: "professional" };
+test("locked and unlocked documents never tell members where the file is stored", () => {
+  assert.equal("storage_path" in pdfListRow(pdfRow, false, false), false);
+  assert.equal("storage_path" in pdfListRow(pdfRow, false, true), false);
+});
+test("admins keep the file location so they can remove documents", () => assert.equal(pdfListRow(pdfRow, true, true).storage_path, pdfRow.storage_path));

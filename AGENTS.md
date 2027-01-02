@@ -18,3 +18,5 @@
 - Public contact capture must not query private submissions to determine its response; network activity must not be disclosed through submission limits.
 - Membership price and product IDs are never written in code: `supabase/functions/_shared/prices.ts` resolves `{plan, interval}` to a price (secrets first, Stripe lookup keys second) and derives the product-to-tier map every access check uses, so test and live accounts and both billing intervals share one mapping. The browser sends only `{plan, interval}`; `src/lib/stripe.ts` holds display amounts only.
 - The billing portal is Stripe's default portal configuration, not code: update its plan list when membership prices change, never enable email edits (access is matched by email), and release a subscription schedule before cancelling in code; portal downgrades create schedules that block direct cancellation.
+- Real eBook paths live only in admin-only `ebook_files` (`ebooks.storage_path` is a trigger-set `uploaded` flag), so visitors never see them.
+- `plan_access_sections` is admin-only; members get plan hints from access-checked functions.

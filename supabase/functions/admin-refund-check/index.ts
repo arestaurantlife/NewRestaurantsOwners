@@ -24,7 +24,11 @@ Deno.serve(async (req) => {
     const target = normalizeAdminEmail(email);
     if (!target) return json({ error: "Enter a valid email" }, 400);
 
-    const { data: profile } = await admin.from("profiles").select("user_id, email").ilike("email", target).maybeSingle();
+    // Payments are looked up only for registered accounts. Escape LIKE wildcards so the match is exact.
+    const { data: profile, error: profileErr } = await admin.from("profiles").select("user_id, email")
+      .ilike("email", target.replace(/[\\%_]/g, "\\$&")).maybeSingle();
+    if (profileErr) throw profileErr;
+    if (!profile) return json({ found: false, email: target, first_paid_at: null, logs: [] });
 
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { apiVersion: "2023-10-16" });
     const customers = await stripe.customers.list({ email: target, limit: 10 });
@@ -39,14 +43,14 @@ Deno.serve(async (req) => {
     }
 
     let logs: unknown[] = [];
-    if (profile?.user_id) {
+    if (profile.user_id) {
       const { data } = await admin.from("content_access_log")
         .select("content_id, content_title, content_type, action, accessed_at")
         .eq("user_id", profile.user_id).order("accessed_at", { ascending: true }).limit(1000);
       logs = data ?? [];
     }
     return json({
-      found: !!profile || customers.data.length > 0,
+      found: true,
       email: target,
       first_paid_at: firstPaidAt ? new Date(firstPaidAt * 1000).toISOString() : null,
       logs,

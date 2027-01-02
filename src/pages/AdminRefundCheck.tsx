@@ -50,9 +50,11 @@ const AdminRefundCheck = () => {
               <Button type="submit" disabled={busy}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}Search</Button>
             </form>
             {error && <p className="text-destructive mb-6">{error}</p>}
-            {result && verdict && (
+            {result && !result.found && (
+              <p className="text-muted-foreground">No account found for {result.email}. Payments are only looked up for registered accounts.</p>
+            )}
+            {result?.found && verdict && (
               <div className="space-y-6">
-                {!result.found && <p className="text-muted-foreground">No account or payments found for {result.email}.</p>}
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between">
                     <CardTitle className="text-xl">{result.email}</CardTitle>
